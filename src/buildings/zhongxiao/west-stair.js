@@ -66,7 +66,7 @@ export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
  passageCut(lowerLevel),
- [jambFace,-55.8,base-.21,top,39.8+shift,39.82+shift+pocketDepth],
+ [jambFace,-55.8,base-.21,10.72,39.8+shift,39.82+shift+pocketDepth],
  // 100416 02:54. The transom and glazed leaves share a single interior.
  [-59.4,-56.65,lowerLevel,lowerLevel+2.70,17.75,20.25],
  // 140832 4–10. Cut back the generic raised tile layer at the timber strip.
@@ -185,6 +185,12 @@ export function westMove(k,x,z,u,v){
  if(k===2&&v>bayStart+.27&&v<bayEnd-.27&&u>bayFace+.27&&u<=-58.72)return 2
  if(u>edge){
   if(x<=edge&&!(s.court&&k===1))k=offset>0?2:1
+  if(k===2&&!s.court&&v>=s.center+1.34){
+   // Keep the three-column end bay on the same level as the cabinet.
+   if(v>s.center+2.08+pocketDepth-.35||u>returnFace-.27||u<jambFace+.35)return 0
+   if(v>s.center+1.83+pocketDepth-.36&&u< -58.20)return 0
+   return 2
+  }
   if(k===1&&!s.court&&v>=s.center+1.66){
    if(u<jambFace+.24||v>recessZ+1.01||u>panX-.41)return 0
    if(u>returnFace-.27&&v<recessZ+.26)return 0
@@ -193,7 +199,7 @@ export function westMove(k,x,z,u,v){
   if(u>=-56.25)return k===2?(v>32.56&&v<33.5?k:0):Math.abs(v-axis)<.43?k:0
   if(k===2&&u<upperGrip+.23&&v>=29.1&&v<=32.58)return 0
   if(k===2&&u< -58.4&&v>32.22&&v<33.05)return 0
-  if(k===2&&v>=36.1&&(u>returnFace-.27||v>38.86+shift||u< -58.22&&Math.abs(v-37.69-shift)<.47))return 0
+  if(k===2&&v>=36.1&&(u>returnFace-.27||u< -58.22&&Math.abs(v-37.69-shift)<.47))return 0
   if(k===2&&u< -58.44&&v>34.22&&v<35.88)return 0
   if(Math.abs(v-axis)<.89)return u> -58.59?k:0
   if((s.court?offset:-offset)>1.66)return 0
@@ -306,30 +312,37 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    for(const sign of [-1,1])b(x+.018,7.21,z+sign*1.915,.17,7.02,.17,stone)
   }else{
    const count=Math.round(length/.28)
-   // Keep the continuous upper screen. Below the header, stop the
-   // large grid at the jamb and build the three narrow columns separately.
-   const height=12*.279,lo=screenRight,hi=screenLeft
-   const outer=x-length/2,cut=jambFace-x
+   // The wide screen stops at the jamb on both floors. 121318
+   // 125–133 shows only three narrow columns beside the tool recess.
+   const lo=screenRight,hi=screenLeft,outer=x-length/2
    for(let i=0;i<=count;i++){
     const u=length*(i/count-.5)
-    if(u<cut)piece(u,7.21,.093,7.02)
-    else piece(u,base+(7.02+height)/2,.093,7.02-height)
+    if(x+u<jambFace)piece(u,7.21,.093,7.02)
    }
-   for(let i=0;i<=25;i++){
-    const y=base+i*.279
-    if(i>=12)piece(0,y,length,.09)
-    else piece((outer+jambFace)/2-x,y,jambFace-outer,.09)
-   }
+   for(let i=0;i<=25;i++)piece((outer+jambFace)/2-x,base+i*.279,jambFace-outer,.09)
    // Return the wall at the stair jamb. The strip and the tiled
    // floor share a back edge, independent of the screen upstairs.
    const back=z+pocketDepth
    const sill=.11,rows=14,web=.068
+   // The upper strip starts at the side wall. Its setback is
+   // inferred from the cabinet, not a surveyed outside dimension.
+   const left=returnFace-3*narrowPitch
+   b((left+returnFace)/2,top+sill/2,back,3*narrowPitch,sill,.15,stone)
+   for(let i=0;i<=3;i++)b(left+i*narrowPitch,top+sill+1.4,back,web,2.8,.12,stone)
+   for(let i=0;i<=14;i++)b(left+.3,top+sill+i*narrowPitch,back,.6,web,.12,stone)
+   b((left+jambFace)/2,top+1.62,back,left-jambFace,3.24,.18,stone)
+   b((returnFace-55.8)/2,top+1.62,back,-55.8-returnFace,3.24,.18,stone)
+   b(jambFace-.08,top+1.62,z+pocketDepth/2,.16,3.24,pocketDepth+.12,stone)
+   b(returnFace+.07,top+1.62,z+pocketDepth/2,.14,3.24,pocketDepth+.18,stone)
+   b((jambFace-55.8)/2,top+3.07,back,-55.8-jambFace,.34,.18,stone)
    b((lo+hi)/2,base+sill/2,back,hi-lo,sill,.15,stone)
    for(let i=0;i<=3;i++)b(lo+i*narrowPitch,base+sill+rows*narrowPitch/2,back,web,rows*narrowPitch,.12,stone)
    for(let i=0;i<=rows;i++)b((lo+hi)/2,base+sill+i*narrowPitch,back,hi-lo,web,.12,stone)
    b((hi-55.8)/2,base+1.72,back,-55.8-hi,3.44,.18,stone)
    b(jambFace-.08,base+1.72,(z+back)/2,.16,3.44,pocketDepth+.12,stone)
-   b((jambFace-55.8)/2,top-.13,(z+back)/2,-55.8-jambFace,.26,pocketDepth+.18,stone)
+   b((jambFace-55.8)/2,top-.14,(z+back)/2,-55.8-jambFace,.24,pocketDepth+.18,stone)
+   b((jambFace-55.8)/2,top-.01,(z-.08+back+.09)/2,-55.8-jambFace,.02,pocketDepth+.17,0x65666a)
+   b((jambFace-55.8)/2,top+3.26,(z+back)/2,-55.8-jambFace,.12,pocketDepth+.18,stone)
   }
 
  }
@@ -341,7 +354,8 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   slab(-57.4,h,(lo+34.52)/2,3.2,34.52-lo,k===1?0x65666a:0x918c85)
   if(k===1)slab(-61.6,h,axis,5.2,4.52,0x65666a)
   else{
-   slab(-61.6,h,35.03+shift/2,5.2,1+shift,grey)
+   // One slab under the recess. Do not stack a second floor on the bay.
+   slab(-61.6,h,35.03+shift/2,5.2,1+shift,0x65666a)
    // Cap the second-floor ceiling without continuing the walkable slab.
    b(-67.83,6.942,32.85,17.5,.104,3.38,0x999993)
    b(-61.64,h+1.39,34.57,5.37,3.84,.17,0xfff9e6)
@@ -1025,7 +1039,6 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    const bays=6,grilleStart=z0-.12-bays*.28
    const bayMid=(bayStart+grilleStart)/2,bayLength=grilleStart-bayStart
    b(bayFace+.014,top+.043,bayMid,.028,.086,bayLength,0x57544f)
-   slab((bayFace-59)/2,top,bayMid,-59-bayFace,bayLength,0x65666a)
    b(bayFace-.07,top+1.61,bayMid,.14,3.22,bayLength,stone)
    for(const d of [bayStart,grilleStart])b((bayFace-59)/2,top+1.61,d,-59-bayFace,3.22,.14,stone)
    for(let j=0;j<=bays;j++)b(-58.99,top+1.61,grilleStart+.28*j,.14,3.22,.092,stone)
@@ -1390,8 +1403,8 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // Frame 151 shows eight clear rows from the lower turn to the beam.
    // Centre the header on the fourteenth horizontal web.
    b((-64.1+jambFace)/2,3.88,face+.04,jambFace+64.1,.36,.20,stone)
-   for(const y of [base+14*.279,10.49])
-    b(-60, y,face+.04,8.2,.36,.20,stone)
+   b((-64.1+jambFace)/2,base+14*.279,face+.04,jambFace+64.1,.36,.20,stone)
+   b(-60,10.49,face+.04,8.2,.36,.20,stone)
    // 100416 99.55–101.95 and 121318 155. The run of openings
    // above the wall rail continues without a second post on 2F.
    b(-64.02,7.2,face+.04,.28,7,.20,stone)
@@ -1409,12 +1422,12 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
     for(const dz of [-.075,0,.075])b(returnFace-.044,top+.99,d+dz,.012,.081,.041,0x565453)
    }
    b(returnFace-.01,top+.043,(start+end)/2,.02,.086,end-start,0x57544f)
-   b(-58.71,top+1.65,39.42+shift,.8,3.3,.19,stone)
+   b((-59.11+jambFace)/2,top+1.65,39.42+shift,jambFace+59.11,3.3,.19,stone)
    // 121318 125–138: face the approach, leaving the first tread clear.
    const cabinetZ=z+.17
-   b(-58.73,top+.91,cabinetZ,.52,1.74,.4,0x858884)
-   b(-58.73,top+.91,cabinetZ-.211,.49,1.7,.021,0x777976)
-   b(-58.73,top+1.49,cabinetZ-.226,.23,.28,.01,tile)
+   b(-58.73,top+.75,cabinetZ,.52,1.42,.4,0x858884)
+   b(-58.73,top+.75,cabinetZ-.211,.49,1.39,.021,0x777976)
+   b(-58.73,top+1.27,cabinetZ-.226,.23,.28,.01,tile)
    for(const dx of [-.075,.075])for(let i=0;i<6;i++)
     b(-58.73+dx,top+.19+i*.026,cabinetZ-.226,.095,.014,.01,0x373a38)
    for(const dx of [-.19,.19])for(const dz of [-.15,.15])
@@ -1426,8 +1439,13 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    tube([-59,top+.88,z-1.86],[-58.79,top+.88,z-1.86])
    tube([-58.79,top+.88,z-1.86],[-58.79,top+.88,z-1.96])
    tube([-58.79,top+.88,z-1.96],[-58.86,top+.88,z-1.96])
-   b(-58.57,top+.32,39.15+shift,.19,.64,.19,0xb32921)
-   b(-58.57,top+.69,39.15+shift,.16,.1,.08,0x323333)
+   // Slender cleaning tools against the closed part of the screen.
+   for(const x of [-58.70,-58.49]){
+    tube([x,top+.14,face+pocketDepth-.36],[x+.09,top+1.51,face+pocketDepth-.17],.018)
+    b(x,top+.085,face+pocketDepth-.36,.18,.14,.08,0x463e3a)
+   }
+   b(-58.57,top+.32,39.15+shift+pocketDepth,.19,.64,.19,0xb32921)
+   b(-58.57,top+.69,39.15+shift+pocketDepth,.16,.1,.08,0x323333)
   }
   for(const leg of [-1,1]){
    const line=z+leg*side,dy=leg*n*rise,origin=mid+leg*split

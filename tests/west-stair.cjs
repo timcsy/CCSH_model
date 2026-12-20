@@ -279,7 +279,7 @@ for(const z of [36.54,36.8,37.1]){
 }
 assert.ok(boxes.some(([x,y,z,w,t])=>z===36.57&&Math.abs(y-6.29)<.001&&Math.abs(t-.80)<.001&&w===.85))
 // Facing south, the three-column strip is east of the solid panel.
-const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>46.67&&z<46.74&&w===.068&&h>2.7&&x>=-57.7&&x<-57)
+const narrowRibs=boxes.filter(([x,y,z,w,h])=>y<7.4&&z>46.67&&z<46.74&&w===.068&&h>2.7&&x>=-57.7&&x<-57)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
 assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.275)<.001&&z>46.62&&Math.abs(w-1.15)<.001&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
@@ -501,6 +501,18 @@ for(let col=0;col<3;col++)for(let row=0;row<14;row++){
  assert.ok(!returnAt(x,h,46.72))
  assert.ok(returnAt(x-.1,h,46.72)&&returnAt(x,h-.1,46.72))
 }
+// 121318 125–133. No old screen across the mouth of the upper recess.
+for(let row=0;row<14;row++)for(let col=0;col<3;col++){
+ const x=-57.88+.2*(col+.5),y=7.51+.2*(row+.5)
+ assert.ok(!returnAt(x,y,46.72)&&returnAt(x-.1,y,46.72)&&returnAt(x,y-.1,46.72))
+ assert.ok(!returnAt(x,y,45.60),[x,y])
+}
+for(let z=44.6;z<46.36;z+=.025){
+ assert.equal(westMove(2,-58,z-.025,-58,z),2)
+ assert.equal(westY(2,-58,z),7.4)
+ assert.ok(returnAt(-58,7.39,z)&&!returnAt(-58,8.4,z))
+}
+assert.equal(westMove(2,-58,46.36,-58,46.39),0)
 assert.ok(returnAt(-58,6.9,45.4)&&!returnAt(-58,6.26,45.4))
 const gripY=3.7+9*3.7/22+.92
 function returnAt(x,y,z){
@@ -672,7 +684,7 @@ for(const z of [31.7,32.17,32.45]){
 
 // 3F south approach. The cabinet faces the corridor. Its front and
 // the newel must not block the approach to the first descending tread.
-assert.ok(boxes.some(([x,y,z,w,t,d])=>x===-58.73&&y>8&&Math.abs(z-43.479)<.001&&w>.45&&t>1.6&&d<.03))
+assert.ok(boxes.some(([x,y,z,w,t,d])=>x===-58.73&&y>8&&Math.abs(z-43.479)<.001&&w>.45&&Math.abs(t-1.39)<.001&&d<.03))
 assert.equal(westMove(2,-58.21,43.69,-58.25,43.69),0)
 assert.equal(westMove(2,-58.16,43.69,-58.20,43.69),2)
 assert.equal(westMove(2,-58.8,42.52,-58.85,42.52),2)
