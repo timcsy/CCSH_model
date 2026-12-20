@@ -275,6 +275,7 @@ assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>45.5&&w>1.15&&h>3.4
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
 const faceWidth=lights[0][5]-.036
+assert.ok(Math.abs((lights[0][2]-36.66)/faceWidth-3)<.01)
 assert.ok(Math.abs((lights[1][2]-lights[0][2])/faceWidth-5.7)<.01)
 assert.ok(Math.abs((44.10-lights[1][2])/faceWidth-8)<.01)
 for(let x=-61.25;x< -59;x+=.03){

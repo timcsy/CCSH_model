@@ -48,8 +48,8 @@ const shift=southRunOffset
 // The continuation beyond the grille is not established.
 const screenLeft=-56.90,screenRight=screenLeft-.79,jambFace=-58.85
 // 121318 frame 214, 140600 frame 258. The front return is about
-// half the double doorway. Keep the light spacing on the stair side.
-const signStart=38.88,wallStart=36.48,returnFace=-57.28
+// half the double doorway. Use both ends of the finished partition to place the lights.
+const wallStart=36.48,returnFace=-57.28
 const recessZ=38.18+shift,stripX=-57.68,panX=-56.53
 const curtainX=-55.28
 export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
@@ -1160,10 +1160,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // Approximately three illuminated widths from corner to first sign,
    // then 5.7 widths between centres. Frame 163 shows a further
    // eight widths from the arrow centre to the end of the wall.
-   const lightWidth=(wallEnd-signStart)/16.7,arrowZ=signStart+8.7*lightWidth
-   for(const d of [signStart+3*lightWidth,arrowZ]){
-    b(-57.31,base+.63,d,.06,.16,lightWidth+.036,0x55574e)
-    const panel=new Mesh(new BoxGeometry(.016,.12,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
+   const lightWidth=(wallEnd-front)/16.7,arrowZ=front+8.7*lightWidth
+   for(const d of [front+3*lightWidth,arrowZ]){
+    b(-57.31,base+.63,d,.06,.20,lightWidth+.036,0x55574e)
+    const panel=new Mesh(new BoxGeometry(.016,.16,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
     panel.position.set(-57.348,base+.63,d)
     scene.add(panel)
     if(d===arrowZ){
@@ -1171,7 +1171,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
      for(const sign of [-1,1])for(let j=0;j<4;j++)
       b(-57.363,base+.63+sign*j*.009,d-.12+j*.012,.014,.015,.018,0x379673)
     }else for(let j=0;j<4;j++)
-     b(-57.363,base+.63,d+(j-1.5)*.078,.014,.044,.032,0x527366)
+     b(-57.363,base+.63,d+(j-1.5)*lightWidth/4,.014,.064,.044,0x527366)
    }
    // 121318 155–161. The pan handle disappears behind the return.
    // Keep the unseen back closed. The narrow pier stands beside the grille.
