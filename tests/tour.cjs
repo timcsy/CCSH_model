@@ -693,6 +693,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 100416 02:14–23. One purple parapet, a supported pier and a clear turn.
    for(const y of [3.94,4.47,5.39,6.15]){
     if(!solid(-47.96,y,32.44))errors.push(['missing turn pier',y])
+    if(solid(-47.96,y,32.63))errors.push(["turn pier protrudes into corridor",y])
     if(solid(-49.1,y,32.04))errors.push(['duplicate gallery guard',y])
    }
    for(const [u,v,du,dv] of [[-50.4,31.47,0,-.05],[-47.13,31.55,.05,0],[-48.45,26,-.05,0],[-47.13,23,.05,0]]){

@@ -117,6 +117,8 @@ export const cuts=[
  [-49.16,-46.25,2.84,6.36,17.9,31.47],
  [-50.02,-47.85,3.027,5.87,18.04,19.96],
  [-49.99,-46.35,3.68,6.38,31.02,32.14],
+ // Clear the stock pier behind the timber landing before rebuilding the jamb.
+ [-48.30,-47.59,3.70,6.38,32.14,32.77],
  [-51.92,-49.05,2.8,6.26,-14.5,11.44],
  // Clear legacy infill behind the 2F parapet only, retaining upper floors.
  [-49.05,-47.12,3.02,6.26,-7.16,11.44],
@@ -1140,13 +1142,21 @@ export function buildTour(b,scene){
  // Terminate against the court pier, closing the gap behind the guard.
  b(cutEnd,5.55,32.2,.68,3.7,.242,stone)
  for(let i=1;i<=6;i++)b(cutEnd,3.7+i*.52,32.2,.683,.009,.245,grey)
- b(pierEast+.014,5.72,32.44,.028,.19,.421,0xd8cfb0)
- b(pierEast+.033,5.72,32.44,.011,.135,.17,0x965675)
- timberGuard(-49.29,30.16,insideEdge,30.16,3.7,3.7)
- // Replace the cropped pier below the transfer beam, behind the turn.
- b(-47.963,5.04,32.44,.64,2.68,.6,stone)
- b(-47.963,6.21,32.1,.64,.37,.72,stone)
- for(const y of [3.84,4.57,5.30,6.03])b(-47.963,y,32.44,.644,.009,.604,grey)
+ // 100416 119.5–124.5. The pier straddles the parapet, with
+ // the floor transition spanning from its inner face to the dispenser.
+ {
+  const jambZ=32.22,jambDepth=.48,inner=jambZ+jambDepth/2
+  b(pierEast+.014,5.72,jambZ,.028,.19,.34,0xd8cfb0)
+  b(pierEast+.033,5.72,jambZ,.011,.135,.17,0x965675)
+  timberGuard(-49.29,30.16,insideEdge,30.16,3.7,3.7)
+  const jambX=pierEast-.32
+  b(jambX,5.04,jambZ,.64,2.68,jambDepth,stone)
+  b(jambX,6.21,32.1,.64,.37,.72,stone)
+  for(const y of [3.84,4.57,5.30,6.03])b(jambX,y,jambZ,.644,.009,jambDepth+.004,grey)
+  const wallFace=34.02
+  b(jambX,3.703,(inner+wallFace)/2,.21,.006,wallFace-inner,0xb9bdbe)
+  for(const dx of [-.105,.105])b(jambX+dx,3.704,(inner+wallFace)/2,.008,.004,wallFace-inner,0x636363)
+ }
  // Small pots sit on the timber side of the purple rail (02:15).
  const potShape=new CylinderGeometry(.045,.033,.074,10)
  const clay=new MeshStandardMaterial({color:0x58443a})
