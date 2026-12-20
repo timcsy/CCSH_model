@@ -208,7 +208,7 @@ export function westMove(k,x,z,u,v){
  return offset>0?2:1
 }
 
-export function westStair(b,scene,stoneMap=null,step=b){
+export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
  const tile=0xe4e0d8,stone=0x9c9990,wood=0x774634,steel=0xa1a5a6,grey=0x585b61
  const slab=(x,y,z,w,d,c=stone)=>b(x,y-.105,z,w,.21,d,c)
  const stoneStep=(x,y,z,w,d)=>step(x,y-.04,z,w,.08,d,stone)
@@ -440,12 +440,23 @@ export function westStair(b,scene,stoneMap=null,step=b){
    tube([-57.76+extension,level+.72,27.206],[-57.76+extension,level+.14,27.206],.015)
    b(-57.62,level+1.16,27.025,1.16,2.32,.06,0xbac2bf)
   }else{
-   // End the boards at the threshold instead of running under the gallery.
-   const boardStep=(32.14-31.018)/20
-   b(-55.01,h-.055,31.579,2.22,.104,1.122,0x4e3932)
-   for(let i=0;i<20;i++)b(-55.01,h-.006,31.018+(i+.5)*boardStep,2.22,.012,boardStep-.003,0x805e4c)
+   // 140832 frames 12–16. A common seam crosses the stone threshold
+   // and timber. The short purple rail ends at this seam without a bend.
+   const timberFront=cheekFront+.04,timberBack=31.018,timberSpan=timberFront-timberBack
+   // The ramp cut crosses this bay. Install the entire finish after
+   // that cut, sharing the ramp landing edge in local coordinates.
+   const boardWidth=timberEast+55.8,boardX=timberEast-boardWidth/2
+   const boardStep=boardWidth/26
+   step(boardX,h-.058,timberBack+timberSpan/2,boardWidth,.092,timberSpan,0x4e3932)
+   for(let i=0;i<26;i++)
+    step(-55.8+(i+.5)*boardStep,h-.006,timberBack+timberSpan/2,boardStep-.004,.012,timberSpan,[0x926e5b,0x805e4c,0x876451][i%3])
+   step(boardX,h-.022,(timberFront+32.14)/2,boardWidth,.044,32.14-timberFront,0x65666a)
    b(-53.98,h-.022,33.08,3.64,.044,1.88,0x65666a)
-   b(-55.01,h+.001,32.14,2.22,.002,.029,0xa9a59a)
+   step(boardX,h+.001,timberFront,boardWidth,.002,.029,0xa9a59a)
+   // The upper tread continues in pale stone to the tiled lobby.
+   const paleStart=lowerEnd-run
+   b(-57.365,h+.0015,(paleStart+timberFront)/2,2.15,.003,timberFront-paleStart,0xc9bda5)
+   b(-57.365,h+.003,timberFront-.012,2.15,.002,.019,0x645848)
    // One continuous guard between the timber threshold and the pier.
    // The two metal bars across the lower passage remain visible behind it.
    const left=-54.51,right=-53.01,railZ=32.22
@@ -500,16 +511,11 @@ export function westStair(b,scene,stoneMap=null,step=b){
    }
    b(cheekX,base+.67,end+.089,.194,.9,.015,grey)
    // Seat the purple frame on a solid return, not a projecting sliver.
-   b(-56.055,base+.20,end+.044,.252,.40,.223,stone)
+   b(-56.005,base+.20,end+.044,.352,.40,.223,stone)
    for(const dy of [.43,1.09])b(-56.148,base+dy,end+.097,.032,.034,.076,0x59497b)
-   b(-56.055,base+.405,end+.108,.261,.037,.116,0xccc6b6)
-   for(const x of [-56.16,-55.96])b(x,base+.76,end+.125,.026,.672,.034,0x59497b)
-   for(const y of [.43,.65,.87,1.09])b(-56.06,base+y,end+.125,.225,.028,.034,0x59497b)
-   // Return from the shortened side to the unchanged timber edge.
-   const gapZ=(end+32.14)/2+.125
-   b(-55.96,base+.2,gapZ,.16,.4,32.14-end,stone)
-   for(const y of [.43,.65,.87,1.09])b(-55.96,base+y,gapZ,.034,.028,32.14-end,0x59497b)
-   b(-55.96,base+.76,32.265,.026,.672,.034,0x59497b)
+   b(-56.005,base+.405,end+.108,.361,.037,.116,0xccc6b6)
+   for(const x of [-56.16,-55.86])b(x,base+.76,end+.125,.026,.672,.034,0x59497b)
+   for(const y of [.43,.65,.87,1.09])b(-56.01,base+y,end+.125,.325,.028,.034,0x59497b)
    // Lintel below the next short flight and tiled west reveal.
    b(-57.53,base+2.65,31.19,2.79,.68,.36,stone)
    b(-58.74,base+1.18,31.16,.41,3.54,.32,tile)

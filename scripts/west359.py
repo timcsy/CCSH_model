@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--wood-turn": (372, list(zip(("wideTimber","acrossTimber","edgeTimber","towardTimber","nearTimber","topTimber"), range(10,21,2)))),
     "--landing-fit": (371, [('farCab',236),('nearCab',239),('postCab',241),('wallRight',112.50),('noticeWall',253),('endWall',254),('woodWall',255)]),
     "--cheek-walk": (370, [('farCab',236),('postCab',241),('wallLeft',112.16),('wallRight',112.50),('noticeWall',253),('endWall',254),('woodWall',255)]),
     "--cabinet-walk": (369, [('farCab',236),('nearCab',239),('postCab',241),('cheekCab',253),('frontCab',254)]),
@@ -26,8 +27,8 @@ sheet = Image.new('RGB',(1440,300*len(frames)),'#12232d')
 draw = ImageDraw.Draw(sheet)
 for i,(name,t) in enumerate(frames):
     still = dest / (name+'.png')
-    if version in (364,365,366,367,368,369) or (version in (370,371) and t>=230) or name in ('lookBack','back'):
-        clip = '140600' if version in (367,368,369,370,371) and t>=230 else '121318'
+    if version in (364,365,366,367,368,369,372) or (version in (370,371) and t>=230) or name in ('lookBack','back'):
+        clip = '140832' if version==372 else '140600' if version in (367,368,369,370,371) and t>=230 else '121318'
         source = next(Path('references/buildings/20261217').glob(f'*{clip}*.mp4'))
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']
         caption = f'{clip}  frame {t}'

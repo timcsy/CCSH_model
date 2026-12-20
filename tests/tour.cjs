@@ -674,6 +674,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // 140832 12–16. The last boards used to be clipped at x=-49.99.
+   const timberStart=westShift-55.8
+   for(let i=0;i<26;i++){
+    const u=timberStart+(-49.16-timberStart)*(i+.5)/26
+    if(!solid(u,3.696,31.52)||!solid(u,3.696,31.95))errors.push(['timber transition',i])
+   }
+   if(solid(westShift-55.96,4.57,31.97))errors.push(['extra purple return'])
    // 140600 233–255. Verify the three cupboard bays, the short
    // cheek and the collision stop after all room and gallery cuts.
    for(const z of [32.9475-.873667,32.9475,32.9475+.873667]){

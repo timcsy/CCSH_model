@@ -659,6 +659,11 @@ for(const x of [-55.72,-55.33])for(const z of [31.66,31.86,32.14,32.32,33.18]){
  const under=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-z)<d/2&&b-t/2<4.6)
  assert.ok(Math.abs(Math.max(...under.map(([,b,,,t])=>b+t/2))-3.7)<.004)
 }
+const boards=boxes.filter(([,y,z,w,t,d])=>Math.abs(y-3.694)<1e-6&&t===.012&&w<.09&&d>.6&&z>31&&z<31.6)
+assert.equal(boards.length,26)
+for(const [x,y,z,w,t,d] of boards)assert.ok(Math.abs(z+d/2-31.665)<1e-6)
+assert.equal(boxes.filter(([x,y,z,w,t,d,c])=>c===0x59497b&&Math.abs(z-31.665)<.001&&w>.3).length,4)
+assert.ok(!boxes.some(([x,y,z,w,t,d,c])=>x===-55.96&&c===0x59497b&&d>.5))
 // One rail with four bars reaches the actual pier. No extra post halfway.
 for(const x of [-54.47,-53.96,-53.2]){
  const span=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-32.22)<d/2)
