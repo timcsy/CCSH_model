@@ -235,13 +235,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }
-   // The top of the descending rail terminates against the solid
-   // corner. No second inclined handrail through the level return.
-   if(!hit(-57.28,3.99,42.14)||[...batches.values()].flat().some(([m])=>{
-    const e=m.elements
-    return Math.abs(e[12]+57.257)<.002&&e[13]>3.5&&Math.abs(e[2])>1.2&&Math.abs(e[1])>.6
-   }))
-    errors.push(['west return cheek or duplicate rail'])
+   // 100416 78.78–80.15. Three raking bars terminate on the
+   // last tread, with no parallel rail continuing past the jamb.
+   const rake=[...batches.values()].flat().map(([m])=>m.elements).filter(e=>
+    Math.abs(e[12]+57.257)<.002&&e[13]>3.5&&Math.abs(e[2])>1.1&&Math.abs(e[1])>.5)
+   if(rake.length!==3||rake.some(e=>Math.abs(e[14]+e[2]/2-41.6275)>.001||
+      Math.abs(e[14]-e[2]/2-43.64)>.001||Math.abs(e[1]-1.336)>.001))
+    errors.push(['return rail profile',rake.length])
+   for(let j=1;j<=3;j++){
+    const d=j===3?41.5725:43.64-j*2.0125/3,h=2.364+j*1.336/3
+    if(!hit(-57.257,h+.67,d)||!hit(-57.257,h+.455,d))
+     errors.push(['return upright or plate',j])
+   }
+   if(!hit(-57.28,3.99,41.57)||hit(-57.257,4.4,41.22))errors.push(['return end'])
    // Confirm both margins and forbid walking over the relocated cheek.
    for(const u of [-58.82,-57.48]){
     if(tourMove(1,u,41.32,u,41.36)!==0||tourMove(0,u,41.36,u,41.32)!==1)

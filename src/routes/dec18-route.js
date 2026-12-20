@@ -593,7 +593,8 @@ export function buildTour(b,scene){
    if(x===toe||x===returnX){
     const u=x+dx*j/n,v=z+dz*j/n
     for(const inset of [.023,.053])b(u+ex*inset,h+.001,v+ez*inset,dx?.012:w-.14,.003,dx?w-.14:.012,0x666763)
-    b(u-ex*.002,h-.082,v-ez*.002,dx?.005:w-.02,.15,dx?w-.02:.005,0x89867e)
+    // Expose the stone riser itself. The old paint layer covered
+    // nearly the whole face and hid the aggregate at the nosing.
     continue
    }
    if(x===siweiStair.top){
@@ -624,31 +625,41 @@ export function buildTour(b,scene){
    }else if((x===returnX||x===toe)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
     // thinner infills. Both runs meet the same square corner upright.
-    const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
-    const [m]=b(u+dx/2,(a+end)/2+.157,v+dz/2,alongX?length:.13,.58,alongX?.13:length,stone)
-    m.elements[alongX?1:9]=a-end
-    // 170957 26–30 s. The level guard stands on one solid
-    // divider. Stop the raking steel at its corner, before the
-    // level return, rather than continuing a second set past it.
-    const count=alongX?6:2,steel=0x575552
-    const fraction=alongX?1:(railZ-v)/dz
-    const railEnd=a+(end-a)*fraction
-    for(const [h,t] of [[.535,.016],[.725,.016],[.93,.033]]){
-     line(u,a+h,v,finishX,railEnd+h,v+dz*fraction,t,steel)
+    // 100416 78.78–80.15. The rail is in front of the divider.
+    // Its last post lands beside the top nosing, not at the corner
+    // of the horizontal guard on the opposite face.
+    const alongX=dx!==0,finishX=u+dx,finishZ=alongX?v:topNosing
+    const span=alongX?length:v-finishZ
+    const [plinth]=b(u+dx/2,(a+end)/2+.157,(v+finishZ)/2,alongX?span:.13,.58,alongX?.13:span,stone)
+    plinth.elements[alongX?1:9]=a-end
+    const steel=alongX?0x575552:0x85817d
+    const bars=[[.535,alongX?.016:.022],[.725,alongX?.016:.022],[.93,alongX?.033:.045]]
+    const lastPost=topNosing-.055
+    for(const [h,t] of bars){
+     line(u,a+h,v,finishX,end+h,finishZ,t,steel)
      if(alongX){
       line(finishX,end+h,finishZ,returnRail,end+h,finishZ,t,steel)
-      line(returnRail,end+h,finishZ,returnRail,end+h,43.64,t,steel)
+      line(returnRail,end+h,finishZ,returnRail,end+h,carOpening.south,t,steel)
+     }else{
+      line(u,end+h,finishZ,u,end+h,lastPost,t,steel)
+      line(u,end+h,lastPost,returnEast,end+h,lastPost,t,steel)
      }
     }
-    for(let i=1;i<=count;i++){
-     const f=i/count*fraction
-     if(alongX&&i===count)continue
-     b(u+dx*f,a+(end-a)*f+.685,v+dz*f,.034,.507,.034,steel)
-    }
     if(alongX){
-     b(u,a+.685,v,.034,.507,.034,steel)
+     for(let i=0;i<6;i++)b(u+dx*i/6,a+(end-a)*i/6+.685,v,.034,.507,.034,steel)
      b(returnRail,end+.685,v,.041,.507,.041,steel)
      b(returnRail+.031,end+.157,43.673,.19,.58,.198,stone)
+    }else{
+     // Level ledge under the end plate and a vertical return into
+     // the wall. The other plates sit flush on the inclined cap.
+     const runout=topNosing-lastRiser
+     b(u,end+.157,topNosing-runout/2,.13,.58,runout,stone)
+     for(let j=1;j<=3;j++){
+      const f=j/3,foot=a+(end-a)*f+.447,d=j===3?lastPost:v-span*f
+      b(u,foot+.24,d,.036,.48,.036,steel)
+      const [plate]=b(u,foot+.008,d,.092,.016,.088,0x65635e)
+      if(j<3)plate.elements[9]=-(end-a)*.088/span
+     }
     }
    }else if(c===blue||(x===toe&&sign===1)||x===returnX){
     // Wall-mounted handrail with short brackets on the study flights.
@@ -1077,7 +1088,7 @@ export function buildTour(b,scene){
  // follows the return, leaving the lower opening over the ramp.
  const cheekEnd=carOpening.south-.12,cheekTop=landingY+.97
  const underCheek=z=>turnY1+(landingY-turnY1)*(carOpening.south-z)/returnRun+.27
- wall(returnRail-.065,divider+.1,returnEnd,railZ,underCheek(railZ),landingY+.37-underCheek(railZ),stone)
+ wall(returnEast,divider+.1,returnEnd,railZ,underCheek(railZ),landingY+.37-underCheek(railZ),stone)
  const cheek=new Shape()
  cheek.moveTo(returnEnd,landingY+.37)
  cheek.lineTo(railZ,landingY+.37)
@@ -2286,7 +2297,7 @@ export function buildTour(b,scene){
  b(splitX-1.12,sill-.55,lowerRear+.081,1.96,.89,.104,0x3d4348)
  for(const h of [.18,.965])b(splitX-1.12,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
  for(const x of [splitX-2.12,splitX-0.12])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
-// The descending shaft receives less light beyond the beam.
+ // The descending shaft receives less light beyond the beam.
  for(const [x,near,side] of [[splitX-2.285,-29.405,1],[splitX-0.055,-33.82,-1]]){
   const face=new PlaneGeometry(near-lowerRear,3.98,8,1),colors=[]
   for(let j=0;j<face.attributes.position.count;j++){
