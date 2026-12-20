@@ -676,11 +676,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 140600 233–255. Verify the three cupboard bays, the short
    // cheek and the collision stop after all room and gallery cuts.
-   for(const z of [32.74-.832,32.74,32.74+.832]){
-    for(let j=0;j<9;j++)if(!solid(westShift-59.048,3.855+j*.202,z))errors.push(['wood face',z,j])
+   for(const z of [33.3525-.743667,33.3525,33.3525+.743667]){
+    for(let j=0;j<9;j++)if(!solid(westShift-59.688,3.855+j*.202,z))errors.push(['wood face',z,j])
    }
    for(let i=0;i<10;i++){
-    if(!solid(westShift-59.01+i*.042,4.58,31.94))errors.push(['cheek gap',i])
+    if(!solid(westShift-59.64+i*.128,4.93,32.215))errors.push(['cheek gap',i])
    }
    // Check both sides of the measured pier in the assembled lobby.
    for(const y of [4.08,5.01,6.11]){
@@ -722,8 +722,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(const z of [36.374,36.435,36.496])if(!solid(u,3.703,z))errors.push(['short sill',u,z])
     if(!solid(u,3.69,36.31)||!solid(u,3.69,36.55))errors.push(['unsupported sill',u])
    }
-   for(const z of [35.13,35.46])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
-   if(!solid(-53.95,4.71,34.46))errors.push(['missing fire box'])
+   for(const z of [35.77,36.10])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
+   if(!solid(-54.02,4.71,35.27))errors.push(['missing fire box'])
    for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }

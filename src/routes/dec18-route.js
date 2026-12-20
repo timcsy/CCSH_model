@@ -1096,28 +1096,29 @@ export function buildTour(b,scene){
  for(const x of [-56.75,-56.54])b(x,5.77,vest(35.436),.171,.228,.083,0xcabf9f)
  for(let j=0;j<9;j++)b(-56.75,5.709+j*.016,vest(35.481),.12,.006,.009,grey)
  line(-56.54,5.866,vest(35.45),-56.34,6.28,vest(35.77),.015,grey)
- // The previous electrical doors sat inside the reveal. Bring them
- // to its east face and run the conduit back to the red riser.
- for(const z of [35.13,35.46]){
+ // 170957 8–10 s and 140600 frame 255. From the gallery the
+ // riser is the end of the reveal, beyond both service boxes.
+ const riserZ=34.93,fireZ=35.27
+ for(const z of [35.77,36.10]){
   b(-54.151,5.45,z,.057,.722,.319,0xd4cbb2)
   b(-54.115,5.43,z+.116,.022,.107,.021,0x393834)
   b(-54.12,5.727,z,.009,.047,.12,white)
  }
- const riser=new Mesh(new CylinderGeometry(.065,.065,3.48,14),new MeshStandardMaterial({color:0x96372d}))
- riser.position.set(-54.064,5.44,34.726)
+ const riser=new Mesh(new CylinderGeometry(.065,.065,3.24,14),new MeshStandardMaterial({color:0x96372d}))
+ riser.position.set(-54.095,5.32,riserZ)
  scene.add(riser)
- for(const h of [4.05,5.18,6.3])b(-54.065,h,34.726,.145,.044,.145,0x653b32)
+ for(const h of [4.05,5.18,6.3])b(-54.095,h,riserZ,.145,.044,.145,0x653b32)
  for(let j=0;j<3;j++){
   const h=5.855+j*.036
-  line(-54.144,h,35.48,-54.144,h,34.794,.018,grey)
-  line(-54.144,h,34.794,-54.144,6.71,34.794,.018,grey)
+  line(-54.144,h,36.1,-54.144,h,riserZ+.08,.018,grey)
+  line(-54.144,h,riserZ+.08,-54.144,6.71,riserZ+.08,.018,grey)
  }
- b(-53.996,4.72,34.445,.2,1.74,.418,0xd6cdb7)
- b(-53.883,5.102,34.445,.028,.023,.402,grey)
- b(-53.882,4.7,34.445,.029,.11,.224,0x963731)
- b(-53.88,4.61,34.601,.029,.166,.022,grey)
- b(-53.86,5.362,34.445,.069,.123,.123,0xec3031)
-
+ b(-54.074,4.70,fireZ,.2,1.42,.50,0xd6cdb7)
+ b(-53.968,5.08,fireZ,.014,.016,.50,grey)
+ b(-53.966,4.89,fireZ,.016,.087,.27,0x963731)
+ b(-53.96,4.58,fireZ+.18,.029,.166,.022,grey)
+ for(const dz of [-.125,.125])b(-53.953,5.235,fireZ+dz,.049,.082,.082,0xec3031)
+ b(-54.10,3.845,fireZ,.06,.29,.064,metal)
  // Restore the cropped tile after all opening cuts. The old outer
  // strip ended at x=-53.02, leaving only 47 cm of the threshold.
  slab(-54.18,-53.02,35.68,36.43,3.7,0x65666a,.04)

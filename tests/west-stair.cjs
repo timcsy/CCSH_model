@@ -82,16 +82,17 @@ assert.equal(westMove(1,-60,divider-.29,-60,divider-.24),0)
 }
 // 140600 235–254. Approach the recessed wood fronts across the
 // previous stop and verify the level floor right up to the cabinet.
-for(let i=0;i<44;i++){
+for(let i=0;i<60;i++){
  const x=-57.04-i*.04
  assert.equal(westMove(1,x+.04,33.26,x,33.26),1)
  assert.equal(westY(1,x,33.26),3.7)
- assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
+ assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<=w/2+1e-8&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
 }
-for(const z of [32.26,32.27,32.28,32.46,33.26,33.86]){
- assert.equal(westMove(1,-58.70,z,-58.76,z),1)
- assert.equal(westMove(1,-58.76,z,-58.78,z),0)
- assert.equal(westMove(1,-59.02,z,-59.1,z),0)
+for(const z of [32.26,32.27,32.28,32.45])assert.equal(westMove(1,-58.7,z,-58.76,z),0)
+for(const z of [32.46,33.26,33.86,34.3]){
+ assert.equal(westMove(1,-59.36,z,-59.40,z),1)
+ assert.equal(westMove(1,-59.40,z,-59.42,z),0)
+ assert.equal(westMove(1,-59.42,z,-59.66,z),0)
 }
 assert.equal(westMove(2,-58.58,33.26,-58.62,33.26),0)
 for(const [ax,az,bx,bz] of [[-58,30,-55.3,30],[-55.3,30,-55.3,12]]){
@@ -544,7 +545,7 @@ for(const z of [33.3,35.33]){
 for(const z of [34.44,34.65,35.32,36.35]){
  assert.ok(boxes.some(([x,y,d,w,t,l,c])=>Math.abs(x+58)<w/2&&Math.abs(d-z)<l/2&&Math.abs(y+t/2-3.7)<.001&&c===0x65666a))
 }
-assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.048)<.001&&Math.abs(d-.817)<.001&&h===.177).length,27)
+assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.688)<.001&&Math.abs(d-.728667)<.001&&z-d/2>=32.225&&z+d/2<=34.48&&h===.177).length,27)
 // 140600 242. Paired high ends, west notice and clear lintel.
 for(const x0 of [-58.53,-56.2]){
  assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>32&&z<32.15&&h===1.24))

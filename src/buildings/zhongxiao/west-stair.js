@@ -11,7 +11,12 @@ import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusG
 const pierX=-57,pierWidth=.50,pierEast=pierX+pierWidth/2
 // 140600 233–239, 253–255. Keep the cabinet independent of
 // the through route. Its north end meets the white stair cheek.
-const pierSouth=35.04,pierNorth=34.14,cabinetX=-59.06,cabinetZ=32.74
+const pierSouth=35.04,pierNorth=34.14,cabinetX=-59.70
+// 100416 111–113 s. Set the cabinet out from the finished face
+// of the west cheek, with all three bays on the landing side.
+const cheekFront=32.225,cabinetEnd=34.48
+const cabinetWidth=cabinetEnd-cheekFront,cabinetZ=(cheekFront+cabinetEnd)/2
+const bayPitch=(cabinetWidth-.024)/3
 const cabinetFront=cabinetX+.04,cabinetStop=cabinetFront+.25
 const pierZ=(pierSouth+pierNorth)/2,pierDepth=pierSouth-pierNorth
 const bottleZ=pierZ+.034
@@ -118,11 +123,11 @@ export function westY(k,x,z){
 // intermediate landing share a continuous height field inside the stairwell.
 export function westMove(k,x,z,u,v){
  if(k===1){
-  if(u<=-58.07&&u> -59.62&&v>30.8&&v<32.26)return 0
+  if(u<=-58.07&&u>cabinetX-.4&&v>30.8&&v<cheekFront+.23)return 0
   if(Math.abs(u-pierX)<pierWidth/2+.23&&v>pierNorth-.23&&v<pierSouth+.24)return 0
-  if(u<=-58.4&&v>=32.26&&v<34.24)return u>cabinetStop?1:0
-  if(u< -58.43&&u> -60.1&&v>=34.24&&v<34.93)return 0
-  if(u< -58.63&&u> -60.14&&v>=34.93&&v<36.76)return 0
+  if(u<=-58.4&&v>=cheekFront+.23&&v<34.64)return u>cabinetStop?1:0
+  if(u< -58.43&&u> -60.1&&v>=34.64&&v<35.73)return 0
+  if(u< -58.63&&u> -60.14&&v>=35.73&&v<36.76)return 0
   if(u>pierX&&u<pierEast+.40&&Math.abs(v-bottleZ)<.31)return 0
   // The gallery side of the guard widens before the return flight.
   if(u>=-59.75&&u< -58.5&&v>=34.9&&v<35.2+shift)return 1
@@ -567,25 +572,25 @@ export function westStair(b,scene,stoneMap=null,step=b){
    for(let i=0;i<3;i++)b(pierEast+.015,h+.823+i*.061,bottleZ,.005,.034,.028,0xe3cbbe)
    // 140600 235–241. Three bays of slats, no projecting drawer pulls.
    const cabinetHeight=1.89
-   b(cabinetX-.25,h+cabinetHeight/2,cabinetZ,.14,cabinetHeight,2.52,0x42352c)
-   for(const z of [-1.235,-.414,.414,1.235])
-    b(cabinetX-.096,h+.95,cabinetZ+z,.174,1.86,.047,0x614130)
+   b(cabinetX-.25,h+cabinetHeight/2,cabinetZ,.14,cabinetHeight,cabinetWidth,0x42352c)
+   for(const j of [-1.5,-.5,.5,1.5])
+    b(cabinetX-.096,h+.95,cabinetZ+j*bayPitch,.174,1.86,.024,0x614130)
    for(let j=0;j<9;j++)for(const col of [-1,0,1]){
-    const v=cabinetZ+col*.832,y=h+.155+j*.202
-    b(cabinetX+.012,y,v,.046,.177,.817,[0x906749,0x996e51,0x875d42][(j+col+1)%3])
-    b(cabinetX+.036,y+.082,v,.006,.009,.816,0xb28a6b)
+    const v=cabinetZ+col*bayPitch,y=h+.155+j*.202
+    b(cabinetX+.012,y,v,.046,.177,bayPitch-.015,[0x906749,0x996e51,0x875d42][(j+col+1)%3])
+    b(cabinetX+.036,y+.082,v,.006,.009,bayPitch-.016,0xb28a6b)
    }
-   b(cabinetX-.14,h+.034,cabinetZ,.36,.068,2.52,0x494338)
-   b(cabinetX-.14,h+cabinetHeight,cabinetZ,.36,.045,2.54,0x74513f)
+   b(cabinetX-.14,h+.034,cabinetZ,.36,.068,cabinetWidth,0x494338)
+   b(cabinetX-.14,h+cabinetHeight,cabinetZ,.36,.045,cabinetWidth,0x74513f)
    // Short side wall and the rounded screen behind the cabinet.
-   const flankStart=cabinetZ+1.26,flankEnd=34.65
-   b(cabinetX-.11,h+1.57,(flankStart+flankEnd)/2,.25,3.14,flankEnd-flankStart,stone)
-   b(cabinetX+.026,h+.765,cabinetZ+1.47,.027,.16,.215,0xbab69e)
-   b(cabinetX+.043,h+.77,cabinetZ+1.47,.008,.045,.178,0x6b7a47)
+   const flankEnd=35.02
+   b(cabinetX-.11,h+1.57,(cabinetEnd+flankEnd)/2,.25,3.14,flankEnd-cabinetEnd,stone)
+   b(cabinetX+.026,h+.765,cabinetEnd+.21,.027,.16,.215,0xbab69e)
+   b(cabinetX+.043,h+.77,cabinetEnd+.21,.008,.045,.178,0x6b7a47)
    for(let i=0;i<32;i++){
     const d=(i+.5)*.058
     const rise=d<1?.68:.68*Math.sqrt(1-(d-1)**2/.86**2)
-    b(cabinetX-.61,h+1.89+rise/2,cabinetZ-1.24+d,.106,rise,.058,0xaaa999)
+    b(cabinetX-.61,h+1.89+rise/2,cheekFront+d,.106,rise,.058,0xaaa999)
    }
    // Only the visible length of the canopy is inferred.
    const archStart=cabinetX-.35,archMat=new MeshBasicMaterial({color:0xbbe5cf})
@@ -616,28 +621,33 @@ export function westStair(b,scene,stoneMap=null,step=b){
    scene.add(canopy)
    const returnLength=-58.62-cabinetFront
    const returnCenter=cabinetFront+returnLength/2
-   b(returnCenter,h+.545,31.94,returnLength,1.09,.14,stone)
-   b(returnCenter,h+1.104,31.94,returnLength,.047,.17,tile)
-   // 121318 174–183: short return facing the stair, then fire
-   // equipment on the reveal before the wood fronts appear.
+   const cheekDepth=.24
+   b(returnCenter,h+.62,cheekFront-cheekDepth/2,returnLength,1.24,cheekDepth,0xc4c2ba)
+   b(returnCenter+.09,h+1.044,cheekFront+.003,returnLength+.18,.012,.006,0x736f66)
+   b(returnCenter,h+1.235,cheekFront-.118,returnLength,.012,.238,tile)
+   // 140600 frames 253–254. The tiled reveal stands behind the
+   // cheek, not on its cap. Keep the cabinet end closed below it.
+   const backingWidth=-58.945-(cabinetX-.32),backingX=-58.945-backingWidth/2
+   b(backingX,h+1.57,31.24,backingWidth,3.14,.16,tile)
+   for(let j=0;j<30;j++)b(backingX,h+.104*j,31.323,backingWidth,.005,.006,0x918877)
+   for(let j=1;j<4;j++)b(-58.945-j*backingWidth/4,h+1.57,31.323,.005,3.14,.006,0x918877)
+   b(cabinetX-.14,h+.945,(31.32+cheekFront)/2,.36,1.89,cheekFront-31.32,stone)
    // 121318 174–182, 100416 107–109. Preserve the L-shaped
    // return through the arcade trim, flush with the cabinet reveal.
    const westEnd=-61.34,eastEnd=-58.90,span=eastEnd-westEnd
    const faceX=(westEnd+eastEnd)/2
    step(faceX,h+1.62,36.43,span,3.24,.15,stone)
-   step(eastEnd-.08,h+1.62,35.4675,.16,3.24,1.775,stone)
+   const pipeEnd=34.90
+   step(eastEnd-.08,h+1.62,(pipeEnd+36.355)/2,.16,3.24,36.355-pipeEnd,stone)
+   step((cabinetFront+eastEnd-.16)/2,h+1.62,pipeEnd+.06,eastEnd-.16-cabinetFront,3.24,.12,stone)
    for(let i=1;i<=5;i++){
     step(faceX,h+i*.58,36.51,span,.014,.01,0x706d66)
-    step(eastEnd+.005,h+i*.58,35.54,.01,.014,1.93,0x706d66)
+    step(eastEnd+.005,h+i*.58,35.70,.01,.014,1.60,0x706d66)
    }
    step(-59.35,h+1.11,36.518,.153,.092,.027,0xafa38a)
    for(const dx of [-.033,.033])step(-59.35+dx,h+1.11,36.535,.043,.048,.014,0xe4d6b9)
    // The 2F cabinet and electrical doors are placed on the finished
    // face in buildTour, after the west stair cutouts have been applied.
-   b(-58.88,h+1.64,34.46,.33,3.28,.38,stone)
-   b(-58.80,h+.24,34.875,.087,.45,.082,0xb12922)
-   b(-58.80,h+.48,34.875,.075,.035,.12,0x37312c)
-   b(-58.67,h+1.32,34.668,.14,.09,.017,0xd7c7a3)
   }else{
    // 121318 104–116. The high part turns towards the stair;
    // the lower signed panel continues to the top of the handrail.
