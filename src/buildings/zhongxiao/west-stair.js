@@ -1,4 +1,4 @@
-import {galleryFace,wcCorner,wcMove,westRestroom} from './west-restroom.js'
+import {approachShift,galleryFace,wcCorner,wcMove,westRestroom} from './west-restroom.js'
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
 import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
@@ -90,7 +90,7 @@ export const westRecesses=[
  [-48.14,-43.4,7.395,7.415,34.14,34.36],
  [-55.8,-48.14,7.399,7.451,31.55,34.61],
  [-55.81,-48.14,7.45,10.51,33.96,34.65],
- [-55.81,-48.14,7.41,10.51,34.6,37.94],
+ [-55.81,-48.14,7.41,10.51,34.6,37.94+approachShift],
  [-55.81,-49.78,7.399,10.49,31.48,32.15],
  [-55.81,-48.12,7.46,10.42,30.96,31.52],
  // 140832 75–78: half-landing recess. 90–96: air well behind desks.
@@ -152,6 +152,10 @@ export function westY(k,x,z){
 // Use the floor only at the throat of each flight. Both runs and the
 // intermediate landing share a continuous height field inside the stairwell.
 export function westMove(k,x,z,u,v){
+ // 3F gallery extends to the new stone strip. The office remains closed.
+ if(k===2&&v>=33.50&&v<34.14+approachShift&&u>=-59.0&&u< -48.14)
+  return u> -58.59&&u< -48.44?2:0
+ if(k===2&&v>=34.14+approachShift&&v<37.94+approachShift&&u> -57.28&&u< -48.14)return 0
  const corner=wcMove(k,u,v)
  if(corner!==null)return corner
  if(k===1){
@@ -215,9 +219,9 @@ export function westMove(k,x,z,u,v){
   if(k===1&&s.court&&(v<27.95||v>=lowerStart-.2&&v<32.39&&u> -56.6))return 0
   if(k===1&&v>34.35&&u> -57.55)return 0
   if(k===1&&u< -58.65&&v>35.32&&v<37.76+shift)return 0
-  if(k===2&&v>=34.15&&v<36.1){
+  if(k===2&&v>=34.14+approachShift&&v<36.1+approachShift){
    // The opening narrows at the extinguisher, then at the stair return.
-   if(u>(v>35.17?-57.82:-57.57))return 0
+   if(u>(v>35.17+approachShift?-57.82:-57.57))return 0
   }
   if(u> -56.94&&v>34.66&&v<35.92)return 0
   return k
@@ -365,7 +369,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    slab(-61.6,h,35.03+shift/2,5.2,1+shift,0x65666a)
    // Cap the second-floor ceiling without continuing the walkable slab.
    b(-67.83,6.942,32.85,17.5,.104,3.38,0x999993)
-   b(-61.64,h+1.39,34.57,5.37,3.84,.17,0xfff9e6)
+   b(-61.79,h+1.39,34.57,5.07,3.84,.17,0xfff9e6)
    b(-61.64,h+1.39,31.09,5.37,3.84,.14,tile)
    for(const x of [-60.15,-60.69,-61.23]){
     b(x,h+1.98,34.47,.25,1.25,.04,0x51504b)
@@ -375,7 +379,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-62.41,h+1.04,31.36,3.48,.09,.58,stone)
    // 121318 104–116. Exposed side returns beyond the parapet,
    // no extra inner lid below the existing fourth-floor deck.
-   for(const [d,x0,x1] of [[34.484,-64.2,-59.18],[31.168,-60.7,-59.16],[31.606,-64.12,-60.7]]){
+   for(const [d,x0,x1] of [[34.484,-64.2,-59.26],[31.168,-60.7,-59.16],[31.606,-64.12,-60.7]]){
     for(let x=x0+.18;x<x1;x+=.18)b(x,h+1.83,d,.006,2.84,.008,0xbdbab0)
     for(let y=.54;y<3.21;y+=.11)b((x0+x1)/2,h+y,d,x1-x0,.005,.008,0xbdbab0)
    }
@@ -603,7 +607,13 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   }
   if(k===2){
    // 140832 102–114: glazed corner, clear passage on the west.
+   // Keep posts and court rail fixed. Advance the full office frontage,
+   // glazing, sill and equipment together, including non-box meshes.
    westOffice(b,h,scene)
+   slab(-51.97,h,34.61+approachShift/2,7.66,approachShift,0x918c85)
+   b(-59.12,h+.488,34.56+approachShift/2,.24,.976,approachShift,stone)
+   b(-59.12,h+.992,34.56+approachShift/2,.252,.032,approachShift,stone)
+   b(-48.14,h+1.6,34.43+approachShift/2,.14,3.2,approachShift,stone)
   }
   if(k===1){
    // The 2F terrazzo sill is laid after the landing cuts in buildTour.
@@ -732,7 +742,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   if(k===2){
    b(-59.05,h+1.59,31.44,.22,3.18,.87,tile)
    const riser=new Mesh(new CylinderGeometry(.051,.051,3.26,16),new MeshStandardMaterial({color:0xb42430}))
-   const rx=galleryFace+.073,rz=34.48
+   const rx=galleryFace+.073,rz=34.48+approachShift
    riser.position.set(rx,h+1.63,rz)
    scene.add(riser)
    tube([rx,h+.14,rz],[rx,h+.14,rz-.208],.017)
@@ -743,10 +753,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
 
   // 121318 207–214 and 140832 0–3. Curtain doors beside the dark stair.
   if(k===2)for(const dz of [-.46,.46]){
-   b(-56.04,h+1.19,36.58+dz,.11,2.38,.92,tile)
-   for(let j=0;j<10;j++)b(-56.113,h+1.19,36.58+dz+(j-4.5)*.079,.04,2.18,.079,j%2?0xb8c9c3:0xd3dcd3)
-   b(-56.14,h+.93,36.58+dz,.045,.06,.91,tile)
-   b(-56.17,h+1.03,36.58+dz*.19,.06,.04,.12,steel)
+   b(-56.04,h+1.19,36.58+approachShift+dz,.11,2.38,.92,tile)
+   for(let j=0;j<10;j++)b(-56.113,h+1.19,36.58+approachShift+dz+(j-4.5)*.079,.04,2.18,.079,j%2?0xb8c9c3:0xd3dcd3)
+   b(-56.14,h+.93,36.58+approachShift+dz,.045,.06,.91,tile)
+   b(-56.17,h+1.03,36.58+approachShift+dz*.19,.06,.04,.12,steel)
   }
   if(k===1){
    // The mirror and sink face west. The curtained leaves face north.
@@ -1410,12 +1420,12 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // 121318 125–137: narrow lit strip, equipment beside the turn.
    // 121318 120–135. Carry the lower landing face up to the
    // third floor. Keep the extinguisher reveal at the approach.
-   const end=z+1.99,start=36.04
+   const end=z+1.99,start=36.04+approachShift
    b(returnFace+.07,top+1.65,(start+end)/2,.14,3.3,end-start,stone)
-   b(-57.36,top+1.61,35.94,.4,3.22,.2,stone)
-   b(-57.29,top+1.61,35.8,.26,3.22,.1,stone)
+   b(-57.36,top+1.61,35.94+approachShift,.4,3.22,.2,stone)
+   b(-57.29,top+1.61,35.8+approachShift,.26,3.22,.1,stone)
    for(let j=1;j<6;j++)b(returnFace-.003,top+j*.59,(start+end)/2,.009,.009,end-start,0x696355)
-   for(const d of [36.55,37.47]){
+   for(const d of [36.55+approachShift,37.47+approachShift]){
     b(returnFace-.02,top+.99,d,.039,.17,.32,0xddd9c8)
     for(const dz of [-.075,0,.075])b(returnFace-.044,top+.99,d+dz,.012,.081,.041,0x565453)
    }
@@ -1563,8 +1573,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
 
 // 140832 102–135. Looking east from the short flight, the glazed
 // corner precedes an open sliding door, fire cabinet and a second door.
-function westOffice(box,h,scene){
- const b=(x,y,z,w,t,d,c)=>box(x,h+y,z,w,t,d,c)
+function westOffice(box,h,parent){
+ let offset=0
+ const b=(x,y,z,w,t,d,c)=>box(x,h+y,z+offset,w,t,d,c)
+ const scene={add(mesh){mesh.position.z+=offset;parent.add(mesh)}}
  const wall=0xbdbab0,frame=0xe5e3d9,glass=0x95adb3,red=0xae2829
  const front=34.43
  // 121318 81–104 and 140832 118–137. Two door crossings,
@@ -1588,6 +1600,7 @@ function westOffice(box,h,scene){
  // Single finish between the stair landing and the second door.
  b(-45.77,-.003,34.25,4.74,.006,.22,0x918c85)
  b(-51.97,-.036,33.08,7.66,.072,3.06,0x918c85)
+ offset=approachShift
  b(-56,1.6,36.84,.14,3.2,2.12,wall)
  // 140832 108–115. High-level daylight continues around the return.
  b(-57.22,1.61,35.14,.14,3.22,1.43,wall)

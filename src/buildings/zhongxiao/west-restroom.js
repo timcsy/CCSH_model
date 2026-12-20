@@ -3,6 +3,9 @@
 // 100416 79–83: first nosing to WC face, 170957 24–27: side passage.
 // 121318 frames 111–123. The 3F riser meets the open gallery parapet.
 export const galleryFace=-58.9
+// 121318, frames 120–127: roughly eight courses from the riser to the
+// end of the cabinet wall. Preserve the stair and stacked door datums.
+export const approachShift=2.70
 export const wcCorner={east:-61.47,jamb:-63.91,west:-65.30,z:39.575,screen:41.52,wall:.15}
 export const cabinetShift={x:wcCorner.east+58.9,z:wcCorner.z-36.43}
 const {east:sharedEast,jamb,west,z,screen,wall}=wcCorner
@@ -49,7 +52,7 @@ export function westRestroom(b,k){
   for(let i=1;i<=4;i++)face(west,sideLeft-.03,i*.58-.007,i*.58+.007,0x706d66)
   face(right,east,0,3.24)
   face(left,right,2.46,3.24)
-  panel(east-.16,east,k===1?34.90:34.54,z-wall/2,0,3.24)
+  panel(east-.16,east,k===1?34.90:k===2?34.54+approachShift:34.54,z-wall/2,0,3.24)
   if(k!==1)panel(west-.14,west,34.54,screen,0,3.24)
   panel(west,east-.16,z-1.89,z-1.77,0,3.24)
   // Provisional privacy screen, using the 2F visible finishes as a guide.
