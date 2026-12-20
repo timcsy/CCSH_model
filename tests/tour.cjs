@@ -273,7 +273,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
     // 100416 115–119 s. Two recessed panes, stand, tap and dispenser.
     for(const side of [-1,1]){
-     const x=westShift-53.33+side*.272
+     const x=westShift-53.25+side*.252
      if(!solid(x,6.14,36.555+side*.024)||solid(x,6.14,36.49)||solid(x,6.14,36.64)||
         !solid(x,5.60,36.44))errors.push(['high window reveal',side])
     }
@@ -705,7 +705,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 100416 01:56. Looking south, the east leaf opens into the room.
    for(const y of [4.15,5.2]){
-    if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
+    if(!solid(westShift-56.178,y,36.54)||!solid(westShift-54.53,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
    // 140832 12–16. The last boards used to be clipped at x=-49.99.
@@ -758,13 +758,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(const dx of [.05,.5,.99])if(!solid(westShift-57.28+dx,y,36.57))errors.push(['door flank',y,dx])
    }
    // Test the assembled room after all crop passes, not only westStair.
-   const door=westShift-55.28
+   const door=westShift-55.37
    const roomBoxes=solids.filter(m=>Math.abs(m[12]-door)<m[0]/2+1&&Math.abs(m[14]-37.5)<m[10]/2+2.5)
    const roomHit=(x,y,z)=>roomBoxes.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
-   for(const [dx,y,z] of [[-.38,4.6,38.24],[.47,4.84,39.69],[.47,6.01,39.90]]){
+   for(const [dx,y,z] of [[-.29,4.6,38.24],[.56,4.84,39.69],[.56,6.01,39.90]]){
     if(!solid(door+dx,y,z))errors.push(['lost office interior',dx,y,z])
    }
-   for(const dx of [.26,.44,.60])for(let i=0;i<=60;i++){
+   for(const dx of [.23,.39,.53])for(let i=0;i<=60;i++){
     const u=door+dx,v=35.9+i*.05
     if(!roomHit(u,3.69,v)||[3.98,4.44,4.73,5.2].some(y=>roomHit(u,y,v)))errors.push(['room path',u,v])
    }

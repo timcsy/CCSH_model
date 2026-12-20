@@ -57,7 +57,9 @@ const wallStart=36.48,returnFace=-57.28
 // beyond the jamb, under its own lintel. Only 2F steps out.
 export const pocketDepth=1.12
 const recessZ=38.18+shift+pocketDepth,stripX=-57.68,panX=-56.53
-const curtainX=-55.28
+// 100416 118.55 s. Preserve the stair jamb and derive the hinge
+// and shoulder clearance from a single leaf width.
+const leafWidth=.85,curtainX=-56.22+leafWidth
 export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
@@ -158,8 +160,8 @@ export function westMove(k,x,z,u,v){
   // Open eastern leaf. Keep the landing separate from the stair on the west.
   if(u>=-57.55&&u< -52.08&&v>36.04&&v<40.3){
    const dx=u-curtainX
-   if(v<37.72)return dx>.21&&dx<.62?1:0
-   return v<39.04&&dx>-.14&&dx<2.6?1:0
+   if(v<37.72)return dx>.21&&dx<leafWidth-.31?1:0
+   return v<39.04&&u> -55.42&&u< -52.68?1:0
   }
   if(u>=-57.55&&u< -52.08&&v>=33.5&&v<36.88){
    // The projecting tray reaches z=33.932. Preserve shoulder clearance.
@@ -734,7 +736,12 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // The mirror and sink face west. The curtained leaves face north.
    // 140600 259–262 and 140832 0–3 show the same leaf open.
    // Only fill the cut in the classroom slab, up to the stair slab edge.
-   b(-54.065,h-.105,35.295,3.47,.21,2.55,0x65666a)
+   b(-54.065,h-.105,35.295,3.47,.21,2.55,0x41464d)
+   // 116.16 s. Narrow tile joints end at the stone threshold.
+   for(let i=1;i<6;i++)b(-55.8+i*.58,h+.001,35.25,.004,.002,2.46,0x666b70)
+   for(let i=1;i<5;i++)b(-54.105,h+.001,36.48-i*.58,3.39,.002,.004,0x666b70)
+   b(-53.99,h+3.19,35.32,1.18,.06,.13,steel)
+   b(-53.99,h+3.155,35.32,1.13,.012,.09,0xe1ded3)
    b(-54.72,h+3.31,35.47,4.94,.18,2.84,stone)
    // 121318 211–214. The jamb ends flush with the stair opening.
    // At mid-height its projected width is about half the paired leaves.
@@ -742,15 +749,15 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-52.33,h+1.62,35.3,.16,3.24,2.54,stone)
    // 100416 116–119 s: two sliding upper panes beside the transom.
    // Build the opening in the wall so the joints stop at the jambs.
-   const winL=-53.91,winR=-52.75,sill=1.89,head=2.99
+   const winL=-53.79,winR=-52.71,sill=1.89,head=2.99
    function wallPiece(left,right,bottom=0,end=3.24){
     const x=(left+right)/2
     b(x,h+(bottom+end)/2,36.57,right-left,end-bottom,.18,stone)
     for(let j=1;j<=5;j++)if(j*.61>bottom&&j*.61<end)
      b(x,h+j*.61,36.476,right-left,.012,.01,0x747168)
    }
-   wallPiece(returnFace,cx-.94)
-   wallPiece(cx+.94,winL)
+   wallPiece(returnFace,cx-leafWidth)
+   wallPiece(cx+leafWidth,winL)
    wallPiece(winR,-52.25)
    wallPiece(winL,winR,0,sill)
    wallPiece(winL,winR,head)
@@ -759,39 +766,47 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    for(const x of [winL+.025,winR-.025])b(x,h+2.44,36.55,.05,1,.15,steel)
    for(const side of [-1,1]){
     const z=36.555+side*.024
-    b(midX+side*.272,h+2.44,z,.512,.964,.016,side<0?0x898659:0x989662)
+    b(midX+side*.252,h+2.44,z,.472,.964,.016,side<0?0x898659:0x989662)
     b(midX+side*.008,h+2.44,z,.035,.97,.046,tile)
    }
-   b(midX,h+sill+.01,36.44,1.20,.03,.084,steel)
+   b(midX,h+sill+.01,36.44,winR-winL+.04,.03,.084,steel)
    for(let j=1;j<=5;j++)b(-52.414,h+j*.61,35.3,.01,.012,2.54,0x747168)
    // 100416 01:56 and 140832 0. Preserve the two transom panels.
-   b(cx,h+3.115,36.57,1.88,.25,.18,stone)
-   for(const dx of [-.47,.47])b(cx+dx,h+2.685,36.57,.94,.61,.055,0xb9b8a8)
-   for(const dx of [-.91,0,.91])b(cx+dx,h+2.685,36.52,.06,.61,.09,tile)
-   for(const y of [2.38,2.99])b(cx,h+y,36.52,1.88,.058,.09,tile)
+   const lintel=2.19,transomH=head-lintel,transomY=lintel+transomH/2
+   b(cx,h+3.115,36.57,2*leafWidth,.25,.18,stone)
+   for(const side of [-1,1])b(cx+side*leafWidth/2,h+transomY,36.57,leafWidth,transomH,.055,0xb9b8a8)
+   for(const dx of [.03-leafWidth,0,leafWidth-.03])b(cx+dx,h+transomY,36.52,.06,transomH,.09,tile)
+   for(const y of [lintel,head])b(cx,h+y,36.52,2*leafWidth,.058,.09,tile)
+   const span=leafWidth-.01
    for(const open of [false,true]){
-    // Rotate the whole frame, curtains and latch together into the room.
+    // 100416 116.16 s. The opened leaf shows a plain inner panel.
     const leaf=(u,y,v,w,t,d,c)=>open
-     ? b(cx+.93-v,h+y,36.54+.93-u,d,t,w,c)
+     ? b(cx+span-v,h+y,36.54+span-u,d,t,w,c)
      : b(cx-u,h+y,36.54+v,w,t,d,c)
-    for(const u of [.032,.898])leaf(u,1.19,0,.062,2.36,.092,tile)
-    for(const y of [.076,.974,2.312])leaf(.465,y,0,.84,.11,.084,tile)
+    for(const u of [.032,span-.032])leaf(u,lintel/2,0,.062,lintel-.02,.092,tile)
+    for(const y of [.076,.974,lintel-.068])leaf(span/2,y,0,span-.09,.11,.084,tile)
     // Pane behind the folds, including the two narrow margins at the stiles.
-    leaf(.465,1.19,.043,.81,2.18,.016,0x9daea9)
+    leaf(span/2,lintel/2,open?0:.043,span-.12,lintel-.20,.016,open?0x81938e:0x9daea9)
+    if(open){
+     leaf(.11,.97,.08,.12,.06,.1,steel)
+     continue
+    }
     for(let j=0;j<24;j++){
      const wave=Math.sin(j*1.81)+.28*Math.cos(j*.69)
-     leaf(.465+(j-11.5)*.0335,1.19,.022+.018*wave,.034,2.18,.028,wave>.5?0xaab9b4:wave<-.45?0xe6ebe1:0xc3d1ca)
+     leaf(span/2+(j-11.5)*(span-.13)/24,lintel/2,.022+.018*wave,(span-.13)/24+.0005,lintel-.20,.028,wave>.5?0xaab9b4:wave<-.45?0xe6ebe1:0xc3d1ca)
     }
-    if(open)leaf(.11,.97,.08,.12,.06,.1,steel)
    }
    // Visible desk bay only. Its depth is estimated from the doorway.
    const innerFace=returnFace+.16
-   slab((innerFace-52.25)/2,h,38.325,-52.25-innerFace,3.51,0x424649)
+   slab((innerFace-52.25)/2,h,38.325,-52.25-innerFace,3.51,0x999894)
    b(-54.685,h+3.31,38.475,4.87,.18,3.21,stone)
    b(-52.33,h+1.62,38.325,.16,3.24,3.51,stone)
    b(-54.685,h+1.62,40,4.87,3.24,.16,0x979589)
    b(-54.685,h+2.31,39.90,4.66,.84,.034,0xdfeadf)
    for(let i=0;i<=6;i++)b(-57.01+i*.775,h+2.31,39.87,.044,.86,.05,steel)
+   // Square light grid visible above the desk, behind the open leaf.
+   for(let j=1;j<5;j++)b(-54.685,h+1.89+j*.168,39.85,4.66,.039,.036,0xa29e8e)
+   for(let j=1;j<24;j++)if(j%4)b(-57.01+j*.775/4,h+2.31,39.85,.041,.84,.036,0xa29e8e)
    for(const x of [-56.25,-54.81,-53.37]){
     b(x,h+.75,39.59,1.41,.055,.64,0x91785d)
     for(const dx of [-.65,.65])b(x+dx,h+.36,39.59,.052,.72,.56,steel)
@@ -803,10 +818,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-56.36,h+.64,38.87,1.33,1.28,.06,0x49587b)
    b(cx-.117,h+.974,36.462,.113,.057,.09,0x8b7752)
    b(cx-.058,h+1.298,36.454,.023,.24,.045,steel)
-   b(cx,h+.012,36.441,1.91,.024,.27,stone)
-   b(-54.12,h+2.26,36.443,.32,.163,.065,0x453e37)
-   b(-54.12,h+2.26,36.406,.29,.13,.014,tile)
-   b(-53.99,h+1.33,36.44,.14,.09,.05,tile)
+   b(cx,h+.012,36.441,2*leafWidth+.03,.024,.27,stone)
+   b(-54.30,h+2.10,36.443,.32,.163,.065,0x453e37)
+   b(-54.30,h+2.10,36.406,.29,.13,.014,tile)
+   b(-54.18,h+1.33,36.44,.14,.09,.05,tile)
    // 121318 207–210 and 100416 115–116 s. Keep the aisle face
    // of the dispenser flush with the side wall, clear of the mirror.
    const dark=0x383d41,caseGrey=0x787d81,basin=0xc1b095

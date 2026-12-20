@@ -268,7 +268,16 @@ for(let z=36.5;z<39.15;z+=.04){
   assert.ok(boxes.some(([x,h,v,w,t,d])=>Math.abs(x+57.2)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2))
 }
 const flank=boxes.find(([x,h,z,w,t])=>z===36.57&&t===3.24&&x< -56.22)
-assert.ok(flank&&flank[3]/1.88>.45&&flank[3]/1.88<.60)
+assert.ok(flank&&flank[3]/1.70>.55&&flank[3]/1.70<.65)
+// 100416 118.55 s. The wall between glazing and door is about
+// four fifths of the apparent window width, before perspective correction.
+const separator=boxes.find(([x,y,z,w,t])=>z===36.57&&t===3.24&&x> -54.52&&x< -53.79)
+assert.ok(separator&&separator[3]/1.08>.64&&separator[3]/1.08<.83)
+for(const z of [36.54,36.8,37.1]){
+ assert.equal(westMove(1,-54.85,z,-54.84,z),1)
+ assert.equal(westMove(1,-54.84,z,-54.80,z),0)
+}
+assert.ok(boxes.some(([x,y,z,w,t])=>z===36.57&&Math.abs(y-6.29)<.001&&Math.abs(t-.80)<.001&&w===.85))
 // Facing south, the three-column strip is east of the solid panel.
 const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>46.67&&z<46.74&&w===.068&&h>2.7&&x>=-57.7&&x<-57)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
@@ -734,7 +743,7 @@ for(const x of [-57,-55.25])assert.ok(boxes.some(([a,b,c,w,h,d,color])=>
 // 140600 260–262 / 140832 0–3. Enter and return through the open leaf.
 for(const direction of [1,-1])for(let i=0;i<=60;i++){
  const z=direction===1?35.9+i*.05:38.9-i*.05
- for(const x of [-55.02,-54.84,-54.68]){
+ for(const x of [-55.14,-54.98,-54.84]){
   assert.equal(westMove(1,x,z-.05*direction,x,z),1)
   assert.equal(westY(1,x,z),3.7)
   assert.ok(!boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2+.17&&Math.abs(c-z)<d/2+.17&&b+t/2>3.74&&b-t/2<5.55),[x,z])
