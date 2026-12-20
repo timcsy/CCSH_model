@@ -235,6 +235,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }
+   // The top of the descending rail terminates against the solid
+   // corner. No second inclined handrail through the level return.
+   if(!hit(-56.90,3.99,42.14)||[...batches.values()].flat().some(([m])=>{
+    const e=m.elements
+    return Math.abs(e[12]+56.877)<.002&&e[13]>3.5&&Math.abs(e[2])>1.2&&Math.abs(e[1])>.6
+   }))
+    errors.push(['west return cheek or duplicate rail'])
    // Level stone at the doorway, first tread inside the stairwell.
    for(const x of [-53.39,-53.60,-53.84]){
     if(tourHeight(0,x,44.57)!==.36||!hit(x,.32,44.57)||hit(x,.46,44.57))errors.push(['stone threshold',x])

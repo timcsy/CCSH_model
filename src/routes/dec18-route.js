@@ -37,6 +37,7 @@ const returnRun=2.30,lastRiser=carOpening.south-returnRun
 // two-course pier carries the return. 100416 79–82: the orange
 // louvre is across the short open landing, not behind another grille.
 const returnCount=8,topNosing=lastRiser+returnRun/returnCount
+const grillePitch=(45.49-topNosing)/15
 const pierDepth=.5375,vestibuleEnd=topNosing-pierDepth
 const vest=z=>vestibuleEnd-1.84+(z-35.39)
 const opening=vest(35.39)
@@ -620,18 +621,27 @@ export function buildTour(b,scene){
     const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
     const [m]=b(u+dx/2,(a+end)/2+.157,v+dz/2,alongX?length:.13,.58,alongX?.13:length,stone)
     m.elements[alongX?1:9]=a-end
-    const count=alongX?6:3,steel=0x575552
+    // 170957 26–30 s. The level guard stands on one solid
+    // divider. Stop the raking steel at its corner, before the
+    // level return, rather than continuing a second set past it.
+    const count=alongX?6:2,steel=0x575552
+    const fraction=alongX?1:(railZ-v)/dz
+    const railEnd=a+(end-a)*fraction
     for(const [h,t] of [[.535,.016],[.725,.016],[.93,.033]]){
-     line(u,a+h,v,finishX,end+h,finishZ,t,steel)
+     line(u,a+h,v,finishX,railEnd+h,v+dz*fraction,t,steel)
      if(alongX){
       line(finishX,end+h,finishZ,-56.877,end+h,finishZ,t,steel)
       line(-56.877,end+h,finishZ,-56.877,end+h,43.64,t,steel)
      }
     }
     for(let i=1;i<=count;i++){
-     const f=i/count
+     const f=i/count*fraction
      if(alongX&&i===count)continue
      b(u+dx*f,a+(end-a)*f+.685,v+dz*f,.034,.507,.034,steel)
+    }
+    if(!alongX){
+     const lower=railEnd+.37,upper=landingY+.37
+     wall(u-.065,-56.61,returnEnd,railZ,lower,upper-lower,stone)
     }
     if(alongX){
      b(u,a+.685,v,.034,.507,.034,steel)
@@ -891,22 +901,25 @@ export function buildTour(b,scene){
  line(-59.079,4.61,anchorZ,-59.079,4.61,topNosing,.045,handrail)
  line(-59.079,4.61,anchorZ,-59.18,4.61,anchorZ,.045,handrail)
  b(-59.17,4.61,anchorZ,.026,.083,.083,metal)
- const screenFace=0xb3bca2,screenEdge=0x969b86
- const pitch=.25,columnPitch=(45.49-topNosing)/15,baseY=3.99,northEdge=topNosing
- function grilleBar(y,z,h,d){
-  b(-59.259,y,z,.142,h,d,screenEdge)
-  b(-59.183,y,z,.01,h,d,screenFace)
- }
- // 121318 frames 142–151. The same screen passes behind the cross
- // flight. Its top course runs level, even as the landing drops.
- const topRows=11,head=baseY+topRows*pitch
+ const screenFace=0xc3cfaf,screenEdge=0x686e60
+ const pitch=.25,columnPitch=grillePitch,baseY=3.99,northEdge=topNosing
+ // Cast units with recessed joints. The transverse webs stop at
+ // the verticals so the faces never occupy the same plane.
+ const topRows=11,head=baseY+topRows*pitch,web=.083
  for(let j=0;j<=15;j++){
-  const rows=topRows
-  grilleBar(baseY+rows*pitch/2,northEdge+j*columnPitch,rows*pitch+.08,.081)
+  const z=northEdge+j*columnPitch
+  b(-59.259,(head+baseY)/2,z,.142,head-baseY+web,web,screenEdge)
+  if(j===15)break
+  for(let r=0;r<=topRows;r++)
+   b(-59.259,baseY+r*pitch,z+columnPitch/2,.142,web,columnPitch-web,screenEdge)
  }
- for(let j=0;j<=topRows;j++){
-  const start=northEdge,end=northEdge+15*columnPitch
-  grilleBar(baseY+j*pitch,(start+end)/2,.081,end-start)
+ for(let j=0;j<15;j++)for(let r=0;r<topRows;r++){
+  const y=baseY+(r+.5)*pitch,z=northEdge+(j+.5)*columnPitch
+  const rim=web/2-.003
+  for(const sign of [-1,1]){
+   b(-59.181,y,z+sign*(columnPitch/2-.003-rim/2),.014,pitch-.006,rim,screenFace)
+   b(-59.181,y+sign*(pitch/2-.003-rim/2),z,.014,rim,columnPitch-web,screenFace)
+  }
  }
  wall(-59.33,-59.18,topNosing-.04,45.51,head+.04,6.8-head-.04,stone)
  // The lowest band immediately above the marker has shallow recesses
@@ -914,14 +927,15 @@ export function buildTour(b,scene){
  b(-59.246,4.115,44.49,.024,.176,1.99,0x939d82)
  // 100416 01:08–12. Floor marker above the handrail under the sill.
  for(const h of [2.73,3.28])b(-59.177,h,44.53,.009,.012,1.76,grey)
- b(-59.16,3.65,44.48,.04,.47,.36,white)
- b(-59.133,3.75,44.48,.017,.196,.31,0xe3c252)
- b(-59.133,3.55,44.48,.017,.196,.31,0xe9dfce)
- b(-59.12,3.55,44.48,.013,.151,.037,0xb44236)
- b(-59.12,3.485,44.48,.013,.025,.11,0xb44236)
- b(-59.12,3.61,44.517,.013,.028,.052,0xb44236)
- for(const h of [3.82,3.75,3.68])b(-59.12,h,44.48,.013,.036,.183,0x393430)
- for(const j of [-1,1])b(-59.12,3.75+j*.035,44.48-j*.074,.013,.07,.036,0x393430)
+ b(-59.16,3.65,44.48,.04,.47,.336,white)
+ b(-59.137,3.65,44.48,.006,.431,.301,0x30295d)
+ b(-59.13,3.75,44.48,.008,.2,.26,0xe2ce57)
+ b(-59.13,3.55,44.48,.008,.2,.26,0xcd5245)
+ b(-59.12,3.55,44.48,.013,.151,.037,white)
+ b(-59.12,3.485,44.48,.013,.025,.16,white)
+ b(-59.12,3.61,44.517,.013,.028,.052,white)
+ for(const h of [3.82,3.75,3.68])b(-59.12,h,44.48,.013,.032,.183,0x272237)
+ for(const j of [-1,1])b(-59.12,3.75+j*.035,44.48-j*.074,.013,.07,.036,0x272237)
  // 100416 01:14–21. The orange swinging louvre occupies the middle
  // of the opening. A frosted transom and a blue tiled reveal flank it.
  const louvreX=-58.18,left=louvreX-.474,right=louvreX+.474
@@ -986,6 +1000,7 @@ export function buildTour(b,scene){
  line(-59.0,3.26,45.25,-56.85,3.26,45.25,.048,handrail)
  line(-59.0,3.26,45.25,-59.0,3.26,43.64,.047,handrail)
  for(const z of [43.89,44.96])bracket(-59,3.26,z,false)
+ bracket(-59.079,4.61,topNosing-.115,false)
  // 100416 01:24–29. The landing extends west into a short vestibule.
  // Both door reveals stop beyond the threshold. Only the landing is walkable.
  slab(-60.56,-59.18,vest(35.36),vestibuleEnd,3.7,stone)
@@ -1042,7 +1057,6 @@ export function buildTour(b,scene){
  // 170957 20.65–23.3. The sign faces the upper stair. The cheek
  // ends before the rail corner, leaving a short open return on the right.
  wall(-56.81,-56.61,signEdge,returnEnd,3.5,3.18,stone)
- wall(-56.81,-56.61,returnEnd,wellLip,3.5,.57,stone)
  b(-56.71,6.44,(opening+signEdge)/2,.2,.48,signEdge-opening,stone)
  // 22.8–23.6. The white plate straddles the second joint, just
  // above the handrail. The cropped symbol is too blurred to read.
