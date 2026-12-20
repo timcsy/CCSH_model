@@ -54,7 +54,7 @@ const {parking,foliage,crown,branch}=buildLandscape({box,batches,finish,block,gr
 let deck=0,active=null
 const routeHint=document.querySelector('#routeHint')
 const {views}=buildViews({gate,wings,westShift})
-const {hitsHall}=buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
+const {hitsHall}=buildPassages({westShift,upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
 const {tourStart}=buildViewList({views,westShift})
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.

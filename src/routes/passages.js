@@ -9,7 +9,7 @@ import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
 import {hallCollision} from '../buildings/zhongxiao/hall-collision.js'
 import {buildTour,cuts as tourCuts} from '../routes/dec18-route.js'
 
-export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage}){
+export function buildPassages({westShift,upperSteps,batches,cube,finish,scene,box,block,grade,foliage}){
  const portalCuts=[
   [portalX-.22,-59.8,-.38,3.1,37.8,43.8],
   [portalX-.22,ramps[0].end,-.38,3.12,46.24,49.15],
@@ -35,7 +35,7 @@ export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,gr
  sharedStair(box,scene)
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
- streetBay(box,block)
+ streetBay(box,block,westShift-55.8)
  buildTour(box,scene)
  for(const step of upperSteps)box(...step)
  xinyiFront(box,scene,block)

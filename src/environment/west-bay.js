@@ -29,7 +29,7 @@ export function turningGrade(x,z){
  const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(mirrorBase.path-49.5)-1
  return -streetDrop+Math.max(0,t)*(pathGrade(padStart)+streetDrop)
 }
-export function streetBay(b,block){
+export function streetBay(b,block,landingEdge){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
  const next=westBay.outer
@@ -52,7 +52,13 @@ export function streetBay(b,block){
  // The underside over the flight is the sloping stair soffit, not a flat canopy.
  span(end-pier/2,-59.36,3.55,46.50,.30,5.72,concrete)
  span(-59.36,wall,3.55,47.47,.30,3.78,concrete)
- span(wall,east+pier/2,3.55,46.50,.30,5.72,concrete)
+ // The stair landing supplies the top 210 mm over the street slab.
+ // Keep its soffit at 3.40 and the tile bed at 3.49. The last
+ // course reaches z=45.60 under the screen.
+ if(!(landingEdge>wall&&landingEdge<east+pier/2))throw Error('Invalid west landing edge')
+ span(wall,landingEdge,3.445,44.62,.09,1.96,concrete)
+ span(wall,landingEdge,3.55,47.48,.30,3.76,concrete)
+ span(landingEdge,east+pier/2,3.55,46.50,.30,5.72,concrete)
  span(end-pier/2,east+pier/2,3.30,westBay.beamZ,.80,.84,0x827f77)
  span(end-pier/2,east+pier/2,3.10,49.675,.024,.016,0x514f49)
  // A single return behind the first column, then the recessed square grille.

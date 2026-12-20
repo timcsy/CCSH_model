@@ -262,6 +262,12 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       if(!solid(u,y-.02,v)||solid(u,y+.08,v))errors.push(['missing tread or infill',u,y,v])
      }
     }
+    // 121318 155–164. A single finish over the intact car lane soffit.
+    for(let i=0;i<6;i++)for(let j=0;j<5;j++){
+     const x=westShift-57.68+(i+.5)*1.88/6,z=44.18+(j+.5)*1.42/5
+     const tops=solids.filter(m=>Math.abs(m[12]-x)<m[0]/2&&Math.abs(m[14]-z)<m[10]/2&&Math.abs(m[13]+m[5]/2-3.7)<.001)
+     if(tops.length!==1||Math.abs(tops[0][5]-.018)>.001||!solid(x,3.42,z))errors.push(['landing tile overlap or missing soffit',x,z,tops.length])
+    }
     // The 14 angled blades are excluded from the axis-aligned solid set.
     const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
      Math.abs(m[12]+58.18)<.001&&Math.abs(m[14]-38.40)<.001&&Math.abs(m[6]+.027)<.001)
