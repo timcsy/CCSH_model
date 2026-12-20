@@ -1,3 +1,4 @@
+import {pocketDepth} from '../buildings/zhongxiao/west-stair.js'
 import {streetBay} from '../environment/west-bay.js'
 import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
@@ -35,7 +36,7 @@ export function buildPassages({westShift,upperSteps,batches,cube,finish,scene,bo
  sharedStair(box,scene)
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
- streetBay(box,block,westShift-55.8)
+ streetBay(box,block,westShift-55.8,pocketDepth)
  buildTour(box,scene)
  for(const step of upperSteps)box(...step)
  xinyiFront(box,scene,block)

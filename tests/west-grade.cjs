@@ -80,7 +80,7 @@ streetBay((x,y,z,w,h,d,c)=>{
  const item=[new Matrix4().makeScale(w,h,d).setPosition(x,y,z),c]
  bed.push(item)
  return item
-},()=>{},4.727-55.8)
+},()=>{},4.727-55.8,1.12)
 applyWestGrade(new Map([[null,bed]]),new Scene())
 const {edge,planterEnd,wall,drain}=westBay
 const face=bed.map(([m])=>m.elements).filter(e=>Math.abs(e[14]-edge+.1)<.001&&e[0]>3&&e[5]>.5)

@@ -6,6 +6,8 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--pocket": (379, [("near",98.4),("pivot",99.2),("panel",103.8)]),
+    "--foot-walk": (379, [(f"post{n}",n) for n in (160,161,162,163,167)]+[("hall173",173),("hall176",176)]),
     "--landing-bed": (378, [("gripWide",156),("gripSide",158),("signEnd",163),("footGrip",167)]),
     "--landing-lights": (377, [(f"hall{n}",n) for n in (173,176,179,183,186)]),
     "--tile-climb": (375, [(f"turn{n}",n) for n in (49,51,54,56,60,62,65,68)]),
@@ -33,7 +35,7 @@ sheet = Image.new('RGB',(480*columns,300*len(frames)),'#12232d')
 draw = ImageDraw.Draw(sheet)
 for i,(name,t) in enumerate(frames):
     still = dest / (name+'.png')
-    if version in (364,365,366,367,368,369,372,373,374,375,377,378) or (version in (370,371) and t>=230) or name in ('lookBack','back'):
+    if version in (364,365,366,367,368,369,372,373,374,375,377,378) or (version==379 and sys.argv[1]=="--foot-walk") or (version in (370,371) and t>=230) or name in ('lookBack','back'):
         clip = '140832' if version in (372,375) or (version==374 and name.startswith('t')) else '140600' if version in (367,368,369,370,371) and t>=230 else '121318'
         source = next(Path('references/buildings/20261217').glob(f'*{clip}*.mp4'))
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']
@@ -51,4 +53,4 @@ for i,(name,t) in enumerate(frames):
         frame = Image.open(path)
         frame.thumbnail((480,270))
         sheet.paste(frame,(j*480,i*300+30))
-sheet.save(dest/'focus.jpg',quality=94)
+sheet.save(dest/('pocket.jpg' if '--pocket' in sys.argv else 'focus.jpg'),quality=94)

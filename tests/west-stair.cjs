@@ -2,7 +2,8 @@ const assert=require('node:assert/strict')
 const code=require('esbuild').buildSync({stdin:{contents:'export * from "./src/buildings/zhongxiao/west-stair.js"; export {Raycaster,Vector3} from "three"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
-const {westMove,westY,westStair}=m.exports
+const {westMove,westY,westStair,pocketDepth}=m.exports
+assert.equal(pocketDepth,1.12)
 const boxes=[],officeGlazing=[],sections=new Map()
 const doorLights=[],covers=[]
 const cheeks=[] ,seats=[],slopes=[], rails=[], bends=[], posts=[]
@@ -269,15 +270,15 @@ for(let z=36.5;z<39.15;z+=.04){
 const flank=boxes.find(([x,h,z,w,t])=>z===36.57&&t===3.24&&x< -56.22)
 assert.ok(flank&&flank[3]/1.88>.45&&flank[3]/1.88<.60)
 // Facing south, the three-column strip is east of the solid panel.
-const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>45.55&&z<45.62&&w===.087&&h>3&&x>-57.7&&x<-56.89)
+const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>46.67&&z<46.74&&w===.087&&h>3&&x>-57.7&&x<-56.89)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
-assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>45.5&&w>1.15&&h>3.4))
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>46.62&&w>1.15&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
 const faceWidth=lights[0][5]-.036
 assert.ok(Math.abs((lights[0][2]-36.66)/faceWidth-3)<.01)
 assert.ok(Math.abs((lights[1][2]-lights[0][2])/faceWidth-5.7)<.01)
-assert.ok(Math.abs((44.10-lights[1][2])/faceWidth-8)<.01)
+assert.ok(Math.abs((45.22-lights[1][2])/faceWidth-8)<.01)
 for(let x=-61.25;x< -59;x+=.03){
  assert.equal(westMove(1,x-.03,44.05,x,44.05),1)
  assert.equal(westMove(1,x-.03,43.8,x,43.8),0)
@@ -526,9 +527,17 @@ for(const mesh of railRuns){
 }
 assert.ok(slopes.some(o=>o.geometry.parameters.depth===1.99&&Math.abs(o.position.y-(7.4+9*3.7/44-.185))<1e-5))
 
+// Recess is on 2F only. Check the old plane for a stray screen.
+for(let v=44.55;v<46.26;v+=.025){
+ assert.equal(westMove(1,-58.1,v-.025,-58.1,v),1)
+ assert.ok(!returnAt(-58.1,4.95,v))
+ assert.equal(westY(1,-58.1,v),3.7)
+}
+assert.equal(westMove(1,-57.56,44.77,-57.53,44.77),0)
+assert.ok(returnAt(-58.1,4.95,46.65))
 // 121318 155–163. Straight entry from the stair landing, level grout
 // under every tile, no walking through the partition, screen or tools.
-for(const z of [44.49,44.77,45.11]){
+for(const z of [45.61,45.89,46.23]){
  for(let x=-58.28;x< -56.95;x+=.025){
   assert.equal(westMove(1,x-.025,z,x,z),1)
   assert.equal(westY(1,x,z),3.7)
@@ -540,8 +549,8 @@ for(const z of [44.49,44.77,45.11]){
  assert.equal(westMove(1,-56.95,z,-56.91,z),0)
 }
 for(const x of [-57.4,-57.1]){
- assert.equal(westMove(1,x,44.45,x,44.41),0)
- assert.equal(westMove(1,x,45.18,x,45.21),0)
+ assert.equal(westMove(1,x,45.57,x,45.53),0)
+ assert.equal(westMove(1,x,46.30,x,46.33),0)
 }
 assert.equal(westMove(2,-57.56,44.77,-57.53,44.77),0)
 
@@ -641,16 +650,16 @@ assert.equal(westMove(2,-58.8,42.52,-58.85,42.52),2)
 // 121318 155–164. The handle is behind the return, the tray projects past it.
 const pan=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.036&&c===0xe63138)
 const handle=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.91&&c===0xe63138)
-assert.ok(pan&&handle&&pan[2]+pan[5]/2>44.18&&handle[2]<44.18)
+assert.ok(pan&&handle&&pan[2]+pan[5]/2>45.30&&handle[2]<45.30)
 assert.ok(boxes.some(([x,y,z,w,h,d])=>x===-56.08&&h>3&&z>45.2))
 assert.ok(boxes.some(([x,y,z,w,h,d])=>Math.abs(handle[0]-x)<w/2&&Math.abs(handle[2]-z)<d/2&&Math.abs(y+h/2-3.7)<.001))
-for(const z of [44.49,44.8,45.11]){
+for(const z of [45.61,45.92,46.23]){
  for(let x=-58.35;x< -56.96;x+=.025){
   assert.equal(westMove(1,x,z,x-.025,z),1)
  }
 }
 // Horizontal and vertical ribs must be visible from inside the pocket.
-for(const [y,z,hit] of [[5.105,44.725,false],[5.105,44.83,true],[5,44.725,true]]){
+for(const [y,z,hit] of [[5.105,45.845,false],[5.105,45.95,true],[5,45.845,true]]){
  const cover=boxes.filter(([a,b,c,w,t,d])=>a+w/2> -56.38&&a-w/2< -55.837&&Math.abs(b-y)<t/2&&Math.abs(c-z)<d/2)
  assert.equal(cover.length,Number(hit),JSON.stringify(cover))
 }

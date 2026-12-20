@@ -284,7 +284,7 @@ new Function('module','exports',require('esbuild').buildSync({
  stdin:{contents:"export {streetBay,westBay} from './src/environment/west-bay.js'; export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
 const kerbs=[],streetParts=[],transforms=[]
-for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);const m=new street.exports.Matrix4();transforms.push(m);return [m]},(...args)=>kerbs.push(args))
+for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);const m=new street.exports.Matrix4();transforms.push(m);return [m]},(...args)=>kerbs.push(args),...(generate===street.exports.streetBay?[4.727-55.8,1.12]:[]))
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
 const {pavingHeight,westBay}=street.exports
 // 170957 01:59, finite stretch of greenery from tall planter to mirror plinth.

@@ -19,6 +19,9 @@ routes.push([0,sideBay],[0,[...sideBay].reverse()])
 const cabinet=[[-53.36,33.26],grille[5]]
 assert.ok(grille[6][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(6)]],[1,[...cabinet,...grille.slice(0,5).reverse()]])
+// From the stair to the blue tiles and back to the common landing.
+const cleaningTurn=[[-53.36,44.52],[-53.36,46.18],[-52.24,46.18],[-53.36,46.18],[-53.36,44.52]]
+
 routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,39.64],[-58,39.64],[-58,38.92],[-60.14,38.92],[-58,38.92],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
@@ -264,7 +267,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
     // 121318 155–164. A single finish over the intact car lane soffit.
     for(let i=0;i<6;i++)for(let j=0;j<5;j++){
-     const x=westShift-57.68+(i+.5)*1.88/6,z=44.18+(j+.5)*1.42/5
+     const x=westShift-57.68+(i+.5)*1.88/6,z=45.30+(j+.5)*1.42/5
      const tops=solids.filter(m=>Math.abs(m[12]-x)<m[0]/2&&Math.abs(m[14]-z)<m[10]/2&&Math.abs(m[13]+m[5]/2-3.7)<.001)
      if(tops.length!==1||Math.abs(tops[0][5]-.018)>.001||!solid(x,3.42,z))errors.push(['landing tile overlap or missing soffit',x,z,tops.length])
     }
@@ -877,13 +880,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  // returning from the open office leaf. The line at z=35.1 clips it.
  const officeTurn=[[-53.36,44.02],[-53.36,35.43],[-50.14,35.43],[-50.14,36.87],
   [-50.14,35.43],[-53.36,35.43],[-53.36,44.02]]
- routes.push([1,officeTurn])
+ routes.push([1,officeTurn],[1,cleaningTurn])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
-  if(i===7||i===logs.length-1)assert.equal(t.max,0)
+  if(i===7||i>=logs.length-2)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
