@@ -222,10 +222,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
    }
    // 170957 00:28.5 resolves the high transom above the solid return.
-   for(let i=0;i<10;i++)for(let j=0;j<3;j++){
-    const x=-59.044+i*.232,y=4.395+j*.24
-    if(hit(x,y,45.46)||!hit(x-.116,y,45.46)||!hit(x,y-.12,45.46))errors.push(['south grille',i,j])
-    if(!hit(x,4.12,45.46))errors.push(['missing wall below grille',i])
+   for(let i=0;i<11;i++)for(let j=0;j<3;j++){
+    const x=-59.08+i*.18,y=4.25+j*.18
+    if(hit(x,y,45.46)||!hit(x-.09,y,45.46)||!hit(x,y-.09,45.46))errors.push(['south grille',i,j])
+    if(!hit(x,4.12,45.46)||!hit(x,4.89,45.46))errors.push(['missing wall below grille',i])
    }
    if(hit(-58.25,5.56,43.55))errors.push(['old divider at stair turn'])
    for(const z of [42.26,42.51,42.76]){
@@ -237,11 +237,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // The top of the descending rail terminates against the solid
    // corner. No second inclined handrail through the level return.
-   if(!hit(-56.90,3.99,42.14)||[...batches.values()].flat().some(([m])=>{
+   if(!hit(-57.28,3.99,42.14)||[...batches.values()].flat().some(([m])=>{
     const e=m.elements
-    return Math.abs(e[12]+56.877)<.002&&e[13]>3.5&&Math.abs(e[2])>1.2&&Math.abs(e[1])>.6
+    return Math.abs(e[12]+57.257)<.002&&e[13]>3.5&&Math.abs(e[2])>1.2&&Math.abs(e[1])>.6
    }))
     errors.push(['west return cheek or duplicate rail'])
+   // Confirm both margins and forbid walking over the relocated cheek.
+   for(const u of [-58.82,-57.48]){
+    if(tourMove(1,u,41.32,u,41.36)!==0||tourMove(0,u,41.36,u,41.32)!==1)
+     errors.push(['return boundary',u])
+   }
+   if(tourMove(1,-57.47,41.22,-57.43,41.22)!==false||tourHeight(0,-57.3,42.2)!==undefined)
+    errors.push(['walk through return cheek'])
    // Level stone at the doorway, first tread inside the stairwell.
    for(const x of [-53.39,-53.60,-53.84]){
     if(tourHeight(0,x,44.57)!==.36||!hit(x,.32,44.57)||hit(x,.46,44.57))errors.push(['stone threshold',x])
@@ -251,7 +258,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!hit(-54.77,y,43.61)||hit(-55.45,y,43.61))errors.push(['stairwell opening',y])
    }
    // Open steelwork over the car ramp, including the shared corner.
-   if(!hit(-56.877,3.08,43.707))errors.push(['missing corner upright'])
+   if(!hit(-57.257,3.08,43.707))errors.push(['missing corner upright'])
    const rods=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
     Math.abs(m[12]+55.3375)<.001&&Math.abs(m[14]-43.707)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+2.925)<.001)
    rods.sort((a,b)=>a[13]-b[13])
@@ -815,8 +822,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 170957 20.65–23.3. Sign wall, short rail and the opening
    // toward the toilet must all coexist after the arcade cut.
-   if(!solid(-56.71,5.12,41.57)||!solid(-56.587,4.76,41.57))errors.push(['sign wall'])
-   if(solid(-56.71,5.12,39.64)||solid(-56.71,5.12,42.1)||!solid(-56.71,4.34,41.765))errors.push(['rail return'])
+   if(!solid(-57.09,5.12,41.57)||!solid(-56.967,4.76,41.57))errors.push(['sign wall'])
+   const cheek=scene.getObjectByName('west-return-upstand')
+   const across=(y,z)=>cheek&&new T.Raycaster(new T.Vector3(-58,y,z),new T.Vector3(1,0,0),0,1.15).intersectObject(cheek).length
+   if(solid(-57.09,5.12,39.64)||solid(-57.09,5.12,42.1)||!across(4.34,41.765)||
+      !across(3.72,43.32)||across(4.84,42.1)||across(3.72,43.62))errors.push(['solid return profile'])
    if(!solid(-55.5,7.14,40.4))errors.push(['return ceiling'])
    for(const u of [-56.05,-55.35,-54.31]){
     for(let v=39.64;v<42.21;v+=.1){

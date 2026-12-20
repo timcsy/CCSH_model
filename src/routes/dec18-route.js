@@ -45,9 +45,14 @@ const opening=vest(35.39)
 // rail anchor and first openings visible across the landing.
 const signEdge=vestibuleEnd-.24,passEnd=signEdge-.23
 const turnY1=entryY+(landingY-entryY)*12/20
+// 170957 28.00–29.25. Eleven openings on the lower course.
+// The descending flight ends west of the independent vehicle wall.
+const returnWidth=1.98,returnEast=-59.17+returnWidth
+const returnX=returnEast-returnWidth/2,returnRail=returnEast-.067
+const returnLimit=returnEast-.27,divider=returnEast+.10
 const lowerFlights=[
  [toe,carOpening.south+.93,carOpening.west-toe,0,1.86,entryY,turnY1,12],
- [-57.99,carOpening.south,0,-returnRun,2.36,turnY1,landingY,returnCount]
+ [returnX,carOpening.south,0,-returnRun,returnWidth,turnY1,landingY,returnCount]
 ]
 const low=3.7-4*3.7/22
 const rampZ=-24.03
@@ -368,9 +373,10 @@ export function tourMove(k,x,z,u,v){
  if(k===0&&inside(u,v,-48.49,-43.72,53.95,54.95))return false
  if(k===0&&inside(u,v,westBay.portal-.46,westBay.portal+.58,45.44,49.31)&&!portalClear(v))return false
  if(k<0||k>3)return null
- if(k===0&&z>lastRiser&&v<=lastRiser&&u>=-58.84&&u<=-57.08&&surface(0,x,z)!==undefined)return 1
- if(k===1&&z<=lastRiser&&v>lastRiser&&u>=-58.84&&u<=-57.08&&surface(1,x,z)!==undefined)return 0
+ if(k===0&&z>lastRiser&&v<=lastRiser&&u>=-58.84&&u<=returnLimit&&surface(0,x,z)!==undefined)return 1
+ if(k===1&&z<=lastRiser&&v>lastRiser&&u>=-58.84&&u<=returnLimit&&surface(1,x,z)!==undefined)return 0
  if(k===1&&inside(u,v,-61.39,-58.84,34.68,vestibuleEnd)&&surface(1,u,v)===undefined)return false
+ if(k===1&&inside(u,v,returnLimit,-56.32,passEnd,wellLip))return false
  if(k===1&&z<=lastRiser&&v>lastRiser&&inside(u,v,-59.19,-56.81,lastRiser,43.64))return false
  if(k===1&&inside(u,v,-59.18,-56.18,35.32,vest(35.72)))return false
  if(k===1&&inside(u,v,-56.82,-56.36,36.65,opening+.25))return false
@@ -584,7 +590,7 @@ export function buildTour(b,scene){
     b(edge+.014,h-.006,z,.036,.012,w-.012,0xc4c2ba)
     continue
    }
-   if(x===toe||x===-57.99){
+   if(x===toe||x===returnX){
     const u=x+dx*j/n,v=z+dz*j/n
     for(const inset of [.023,.053])b(u+ex*inset,h+.001,v+ez*inset,dx?.012:w-.14,.003,dx?w-.14:.012,0x666763)
     b(u-ex*.002,h-.082,v-ez*.002,dx?.005:w-.02,.15,dx?w-.02:.005,0x89867e)
@@ -615,7 +621,7 @@ export function buildTour(b,scene){
      const f=j/13
      b(u+dx*f,a+(end-a)*f+1.01,v,.065,.54,.068,color)
     }
-   }else if((x===-57.99||x===toe)&&sign===-1){
+   }else if((x===returnX||x===toe)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
     // thinner infills. Both runs meet the same square corner upright.
     const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
@@ -630,8 +636,8 @@ export function buildTour(b,scene){
     for(const [h,t] of [[.535,.016],[.725,.016],[.93,.033]]){
      line(u,a+h,v,finishX,railEnd+h,v+dz*fraction,t,steel)
      if(alongX){
-      line(finishX,end+h,finishZ,-56.877,end+h,finishZ,t,steel)
-      line(-56.877,end+h,finishZ,-56.877,end+h,43.64,t,steel)
+      line(finishX,end+h,finishZ,returnRail,end+h,finishZ,t,steel)
+      line(returnRail,end+h,finishZ,returnRail,end+h,43.64,t,steel)
      }
     }
     for(let i=1;i<=count;i++){
@@ -639,19 +645,15 @@ export function buildTour(b,scene){
      if(alongX&&i===count)continue
      b(u+dx*f,a+(end-a)*f+.685,v+dz*f,.034,.507,.034,steel)
     }
-    if(!alongX){
-     const lower=railEnd+.37,upper=landingY+.37
-     wall(u-.065,-56.61,returnEnd,railZ,lower,upper-lower,stone)
-    }
     if(alongX){
      b(u,a+.685,v,.034,.507,.034,steel)
-     b(-56.877,end+.685,v,.041,.507,.041,steel)
-     b(-56.846,end+.157,43.673,.19,.58,.198,stone)
+     b(returnRail,end+.685,v,.041,.507,.041,steel)
+     b(returnRail+.031,end+.157,43.673,.19,.58,.198,stone)
     }
-   }else if(c===blue||(x===toe&&sign===1)||x===-57.99){
+   }else if(c===blue||(x===toe&&sign===1)||x===returnX){
     // Wall-mounted handrail with short brackets on the study flights.
     const ox=-ez*sign*.024,oz=x===toe?-.15:ex*sign*.024
-    const railRun=x===-57.99?topNosing-z:dz
+    const railRun=x===returnX?topNosing-z:dz
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+railRun+oz,.044,c===blue?metal:handrail)
     if(c===blue){
      // Ascending, positive sign is the inside (left) wall on all three flights.
@@ -841,24 +843,28 @@ export function buildTour(b,scene){
  }
  westTray(b,line)
  // 100416 01:02–12. High sill above the rail, solid cheek along the run.
- wall(-59.24,-56.8,45.41,45.5,.36,3.65,stone)
- wall(-56.8,-53.34,45.41,45.5,.36,3.04,stone)
- // Reverse view 170957 00:28.5. Solid sill, three rows, solid beam.
- wall(-59.24,-56.8,45.41,45.5,4.01,.25,stone)
- wall(-59.24,-56.8,45.41,45.5,5.01,.204,stone)
- for(let i=0;i<=10;i++)b(-59.16+i*.232,4.635,45.465,.096,.75,.132,0xb3bca2)
- for(let j=0;j<=3;j++)b(-58,4.275+.24*j,45.465,2.36,.094,.132,0xb3bca2)
- const southernLight=new Mesh(new PlaneGeometry(2.37,.75),new MeshBasicMaterial({color:0xfffdf2,toneMapped:false}))
+ // About five courses from the horizontal rail to the sill,
+ // three open courses, then a solid band under the cross-flight.
+ const moduleWidth=returnWidth/11,windowSill=3.26+5*moduleWidth
+ const lintel=windowSill+3*moduleWidth,webWidth=.068
+ wall(-59.24,returnEast,45.41,45.5,.36,windowSill-.36,stone)
+ wall(returnEast,-53.34,45.41,45.5,.36,3.04,stone)
+ wall(-59.24,returnEast,45.41,45.5,lintel,5.214-lintel,stone)
+ for(let i=0;i<=11;i++)
+  b(-59.17+i*moduleWidth,(lintel+windowSill)/2,45.465,webWidth,3*moduleWidth,.132,0xa4b495)
+ for(let j=0;j<=3;j++)
+  b(returnX,windowSill+moduleWidth*j,45.465,returnWidth,webWidth,.132,0xa4b495)
+ const southernLight=new Mesh(new PlaneGeometry(returnWidth,lintel-windowSill),new MeshBasicMaterial({color:0xfffdf2,toneMapped:false}))
  southernLight.rotation.y=Math.PI
- southernLight.position.set(-58,4.635,45.55)
+ southernLight.position.set(returnX,(lintel+windowSill)/2,45.55)
  scene.add(southernLight)
  // The light over this landing is tied to the cross-flight soffit
  // in westStair so the slab cannot hide the fitting.
  // The 2F run now supplies the actual sloping soffit and divider.
  // Taper only the upper edge of the solid wall on the opposite side.
  const profile=new Shape()
- profile.moveTo(-56.8,3.4)
- profile.lineTo(-56.8,4.63)
+ profile.moveTo(returnEast,3.4)
+ profile.lineTo(returnEast,lintel)
  profile.lineTo(-54.15,3.45)
  profile.lineTo(-54.15,3.4)
  profile.closePath()
@@ -876,7 +882,7 @@ export function buildTour(b,scene){
  b(0,0,43.57,1,1,1,stone,new ExtrudeGeometry(cap,{depth:.07,bevelEnabled:false}))
  for(const y of [1.20,1.72,2.24,2.76])
   b((wellEdge+toe)/2,y,43.645,toe-wellEdge,.012,.012,grey)
- for(const y of [1.2,1.72,2.24,2.76,3.28])b(-55.12,y,45.404,3.52,.012,.012,grey)
+ for(const y of [1.2,1.72,2.24,2.76,3.28])b((returnEast-53.36)/2,y,45.404,-53.36-returnEast,.012,.012,grey)
  for(const x of [-56.43,-54.86,-53.49])b(x,2.38,45.404,.012,2.9,.012,grey)
  slab(-54.15,-53.35,43.64,45.41,3.55,white,.18)
  b(-57.97,2.87,45.46,.74,.13,.1,white)
@@ -1056,27 +1062,45 @@ export function buildTour(b,scene){
  wall(-56.81,-56.61,35.36,opening,3.5,3.18,stone)
  // 170957 20.65–23.3. The sign faces the upper stair. The cheek
  // ends before the rail corner, leaving a short open return on the right.
- wall(-56.81,-56.61,signEdge,returnEnd,3.5,3.18,stone)
- b(-56.71,6.44,(opening+signEdge)/2,.2,.48,signEdge-opening,stone)
+ wall(returnEast,divider+.10,signEdge,returnEnd,3.5,3.18,stone)
+ b((returnEast-56.61)/2,6.44,(opening+signEdge)/2,-56.61-returnEast,.48,signEdge-opening,stone)
  // 22.8–23.6. The white plate straddles the second joint, just
  // above the handrail. The cropped symbol is too blurred to read.
  const signZ=returnEnd-.17,signY=landingY+1.06
- for(const h of [.44,1.17,1.90,2.63])b(-56.605,landingY+h,(signEdge+returnEnd)/2,.012,.014,returnEnd-signEdge,grey)
- b(-56.596,signY,signZ,.013,.23,.30,white)
- b(-56.587,signY,signZ,.006,.037,.039,red)
- for(const d of [-.022,.022])b(-56.587,signY+.045,signZ+d,.006,.048,.009,0x936763)
- for(const d of [-.066,0,.066])b(-56.587,signY-.047,signZ+d,.006,.008,.046,0x999789)
- // Stainless corner guard and separate end posts beside the sloping rail.
- wall(-56.61,-54.27,railZ-.08,wellLip,3.7,.37,stone)
+ for(const h of [.44,1.17,1.90,2.63])b(divider+.105,landingY+h,(signEdge+returnEnd)/2,.012,.014,returnEnd-signEdge,grey)
+ b(divider+.114,signY,signZ,.013,.23,.30,white)
+ b(divider+.123,signY,signZ,.006,.037,.039,red)
+ for(const d of [-.022,.022])b(divider+.123,signY+.045,signZ+d,.006,.048,.009,0x936763)
+ for(const d of [-.066,0,.066])b(divider+.123,signY-.047,signZ+d,.006,.008,.046,0x999789)
+ // 170957 28.75–31.5. Looking down, a solid upstand continues
+ // past the level guard behind the descending rail. Its underside
+ // follows the return, leaving the lower opening over the ramp.
+ const cheekEnd=carOpening.south-.12,cheekTop=landingY+.97
+ const underCheek=z=>turnY1+(landingY-turnY1)*(carOpening.south-z)/returnRun+.27
+ wall(returnRail-.065,divider+.1,returnEnd,railZ,underCheek(railZ),landingY+.37-underCheek(railZ),stone)
+ const cheek=new Shape()
+ cheek.moveTo(returnEnd,landingY+.37)
+ cheek.lineTo(railZ,landingY+.37)
+ cheek.lineTo(railZ,underCheek(railZ))
+ cheek.lineTo(cheekEnd,underCheek(cheekEnd))
+ cheek.lineTo(cheekEnd,cheekTop)
+ cheek.lineTo(returnEnd,cheekTop)
+ cheek.closePath()
+ const cheekMesh=new Mesh(new ExtrudeGeometry(cheek,{depth:.2,bevelEnabled:false}),new MeshStandardMaterial({color:stone}))
+ cheekMesh.rotation.y=-Math.PI/2
+ cheekMesh.position.x=divider+.1
+ cheekMesh.name='west-return-upstand'
+ scene.add(cheekMesh)
+ // Keep the three horizontal rails only along the exposed edge.
+ wall(divider+.1,-54.27,railZ-.08,wellLip,3.7,.37,stone)
  wall(-54.35,-54.19,wellLip,43.52,3.7,.37,stone)
- const guardCorner=-56.71,tip=-54.27
+ const guardCorner=divider,tip=-54.27
  for(const y of [4.15,4.38,4.61]){
   const t=y===4.61?.047:.029
-  line(guardCorner,y,railZ,tip,y,railZ,t,handrail)
-  line(guardCorner,y,returnEnd,guardCorner,y,railZ,t,handrail)
+  line(guardCorner+.10,y,railZ,tip,y,railZ,t,handrail)
   line(tip,y,railZ,tip,y,43.52,t,handrail)
  }
- for(const [x,z] of [[guardCorner,returnEnd+.025],[guardCorner,railZ],[-56.54,railZ],[-55.43,railZ],[tip,railZ],[tip,43.50]]){
+ for(const [x,z] of [[guardCorner+.10,railZ],[-56.54,railZ],[-55.43,railZ],[tip,railZ],[tip,43.50]]){
   b(x,4.34,z,.036,.54,.036,handrail)
   b(x,4.08,z,.074,.024,.074,metal)
  }
@@ -2262,7 +2286,7 @@ export function buildTour(b,scene){
  b(splitX-1.12,sill-.55,lowerRear+.081,1.96,.89,.104,0x3d4348)
  for(const h of [.18,.965])b(splitX-1.12,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
  for(const x of [splitX-2.12,splitX-0.12])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
- // The descending shaft receives less light beyond the beam.
+// The descending shaft receives less light beyond the beam.
  for(const [x,near,side] of [[splitX-2.285,-29.405,1],[splitX-0.055,-33.82,-1]]){
   const face=new PlaneGeometry(near-lowerRear,3.98,8,1),colors=[]
   for(let j=0;j<face.attributes.position.count;j++){
@@ -2616,7 +2640,7 @@ function buildCarOpening(box,segment,wall){
  wall(-56.91,-56.775,36.03,43.64,-.76,2.14,enamel)
  wall(-56.91,-56.775,36.03,lastRiser,1.38,2.18,enamel)
  wall(-56.91,-56.775,43.45,43.64,1.38,.7,enamel)
- const [fascia]=box(-56.808,2.74,43.64-returnRun/2,.065,.41,returnRun,enamel)
+ const [fascia]=box(returnEast,2.74,43.64-returnRun/2,.065,.41,returnRun,enamel)
  fascia.elements[9]=-1.336
  wall(-53.59,-53.475,38.71,43.61,-.76,4.31,enamel)
 
