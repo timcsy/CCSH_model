@@ -98,16 +98,19 @@ const courtApron=.58
 // Keep the 22-riser total provisional. Four rises span three exposed treads.
 const crossCount=4,crossSpan=(crossCount-1)*run/2
 const stairs=[
- {court:true,center:29,side:-1,n:11},
- {court:false,center:37.52+shift,side:-1,n:9}
+ // 140832 frames 51, 54, 56. Thirteen nosings from the white
+ // landing to the extinguisher. The opposite run is inferred from
+ // the common landing. The four short approach steps stay independent.
+ {court:true,center:29,side:-1,n:13,pitch:.24},
+ {court:false,center:37.52+shift,side:-1,n:9,pitch:run}
 ].map(s=>{
  const low=s.court?lowerLevel:base,landing=top-(s.court?upperCount*thresholdRise:0)
  const rise=(landing-low)/(2*s.n+(s.court?0:crossCount))
  const edge=-59-(s.court?courtApron:0)
- return {...s,edge,rise,low,mid:(low+landing)/2,landing,turn:edge-s.n*run}
+ return {...s,edge,rise,low,mid:(low+landing)/2,landing,turn:edge-s.n*s.pitch}
 })
 const stairAt=z=>stairs[Number(z>axis)]
-const risers=(d,n)=>Math.max(0,Math.min(n,Math.ceil(d/run)))
+const risers=(d,n,pitch=run)=>Math.max(0,Math.min(n,Math.ceil(d/pitch)))
 export function westY(k,x,z){
  const s=stairAt(z),edge=s.edge
  if(k===1&&x>cabinetX&&Math.abs(z-axis)<1.01)return base
@@ -120,13 +123,13 @@ export function westY(k,x,z){
   if(s.court&&z<start+count*run)return (k===1?s.low:s.landing)+risers(z-start,count)*thresholdRise
   return k*base
  }
- if(s.court&&k===1&&z<s.center)return s.low-risers(edge-x,s.n)*s.rise
+ if(s.court&&k===1&&z<s.center)return s.low-risers(edge-x,s.n,s.pitch)*s.rise
  if(x<=s.turn){
   if(s.court)return s.mid
   const d=z-s.center+crossSpan
   return s.landing-(s.n+(d<=0?0:Math.min(crossCount,1+Math.floor(d/run))))*s.rise
  }
- const delta=risers(edge-x,s.n)*s.rise
+ const delta=risers(edge-x,s.n,s.pitch)*s.rise
  return (z-s.center)*s.side>0?s.landing-delta:s.low+delta
 }
 
@@ -789,7 +792,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   }
  }
  for(const s of stairs){
-  const {center:z,edge,side,n,low,mid,landing,rise,turn,court}=s
+  const {center:z,edge,side,n,low,mid,landing,rise,turn,court,pitch}=s
   const wall=court?tile:stone
   const z0=z+(court?2:-2)
   const width=-55.8-edge
@@ -973,17 +976,17 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-61.6,(low+base)/2,z0,5.2,base-low,.16,wall)
    b(-64.1,(low+base)/2,z+1,.2,base-low,2,wall)
    for(let j=0;j<n;j++){
-    const x=edge-(j+.5)*run
-    b(x,low+j*rise/2,z+.05,run,(j+1)*rise,.1,stone)
+    const x=edge-(j+.5)*pitch
+    b(x,low+j*rise/2,z+.05,pitch,(j+1)*rise,.1,stone)
    }
    // Continuous underside of the return flight, above the down run.
-   const soffit=new Mesh(new BoxGeometry(Math.hypot(n*run,n*rise),.16,1.99),new MeshStandardMaterial({color:tile}))
-   soffit.rotation.z=Math.atan2(rise,run)
+   const soffit=new Mesh(new BoxGeometry(Math.hypot(n*pitch,n*rise),.16,1.99),new MeshStandardMaterial({color:tile}))
+   soffit.rotation.z=Math.atan2(rise,pitch)
    soffit.position.set((turn+edge)/2,(mid+landing)/2-.32,z-1)
    scene.add(soffit)
    // Smooth inner fascia seen below the return spindles from the gallery.
    // Join the tread ends to the soffit without covering the nosings.
-   const fascia=new Mesh(new BoxGeometry(Math.hypot(n*run,n*rise),.425,.036),soffit.material)
+   const fascia=new Mesh(new BoxGeometry(Math.hypot(n*pitch,n*rise),.425,.036),soffit.material)
    fascia.rotation.z=soffit.rotation.z
    fascia.position.set((turn+edge)/2,(mid+landing)/2-.153,z-.012)
    scene.add(fascia)
@@ -1016,9 +1019,9 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    for(let j=-2;j<=2;j++)b(-64.816,bottom+1.21,z-1.3+j*.204,.01,2.31,.007,0xb4aca0)
    // Stone skirt follows both pitches and meets the horizontal landing.
    for(const direction of [-1,1]){
-    const skirt=new Mesh(new BoxGeometry(Math.hypot(n*run,n*rise),.39,.053),new MeshStandardMaterial({color:0x88847b}))
+    const skirt=new Mesh(new BoxGeometry(Math.hypot(n*pitch,n*rise),.39,.053),new MeshStandardMaterial({color:0x88847b}))
     skirt.position.set((turn+edge)/2,low+direction*n*rise/2+.068,z+direction*1.958)
-    skirt.rotation.z=-direction*Math.atan2(rise,run)
+    skirt.rotation.z=-direction*Math.atan2(rise,pitch)
     scene.add(skirt)
    }
    b(-63.36,bottom+.078,27.035,1.28,.156,.094,0x88847b)
@@ -1041,7 +1044,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
     tube([edge+.15,low+.78,v],[edge+.15,low+.78,v<29?27:31])
    }
    for(const dx of [.22,.86,1.58,2.36,2.98]){
-    const y=low+.88-dx*rise/run
+    const y=low+.88-dx*rise/pitch
     tube([edge-dx,y,27.14],[edge-dx,y-.095,27.14],.014)
     tube([edge-dx,y-.095,27.14],[edge-dx,y-.095,26.99],.014)
     tube([edge-dx,y-.095,27.014],[edge-dx,y-.095,26.99],.045)
@@ -1054,13 +1057,13 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-61.6,(bottom+low)/2,26.85,5.2,low-bottom,.28,wall)
    b(-61.6,(bottom+low)/2,z-.055,5.2,low-bottom,.11,stone)
    for(let j=0;j<n;j++){
-    const x=edge-(j+.5)*run,h=westY(1,x,z-1)
-    slab(x,h,z-1,run,2)
-    b(x+.11,h+.003,z-1,.034,.006,1.96,grey)
+    const x=edge-(j+.5)*pitch,h=westY(1,x,z-1)
+    slab(x,h,z-1,pitch,2)
+    b(x+pitch/2-.0325,h+.003,z-1,.034,.006,1.96,grey)
     spindle(x,h,z-.058,low+.88-(j+.5)*rise)
    }
    for(const d of [.058,1.86]){
-    incline((edge+turn)/2,(low+bottom)/2+.88,z-d,n*run,n*rise,false,d<1?railMat:metal)
+    incline((edge+turn)/2,(low+bottom)/2+.88,z-d,n*pitch,n*rise,false,d<1?railMat:metal)
     b((turn-63.91)/2,bottom+.88,z-d,turn+63.91,.061,.06,steel)
    }
    // The rounded end projects past the sloping rail in frames 55–59.
@@ -1102,7 +1105,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // A sheared profile gives vertical ends flush with both landings.
    const rake=new BoxGeometry(edge-turn,.34,.058)
    const pos=rake.attributes.position
-   for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+pos.getX(i)*rise/run)
+   for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+pos.getX(i)*rise/pitch)
    rake.computeVertexNormals()
    const returnSkirt=new Mesh(rake,new MeshStandardMaterial({color:0x77746e}))
    returnSkirt.position.set((turn+edge)/2,(mid+landing)/2+.004,27.035)
@@ -1340,18 +1343,18 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   for(const leg of [-1,1]){
    const line=z+leg*side,dy=leg*n*rise,origin=mid+leg*split
    for(let j=0;j<n;j++){
-    const x=edge-(j+.5)*run,h=westY(leg===1?2:1,x,line)
+    const x=edge-(j+.5)*pitch,h=westY(leg===1?2:1,x,line)
     // The lower flight steps rise above the pitch line. Extend the
     // risers down to the inclined plate without changing tread height.
-    if(!court&&leg===-1)step(x,h-.194,line,run,.388,2,stone)
-    else if(!court)stoneStep(x,h,line,run,2)
-    else slab(x+leg*.0045,h,line,run-.009,2,basementStone)
+    if(!court&&leg===-1)step(x,h-.194,line,pitch,.388,2,stone)
+    else if(!court)stoneStep(x,h,line,pitch,2)
+    else slab(x+leg*.0045,h,line,pitch-.009,2,basementStone)
     if(court){
-     b(x-leg*.138,h-.105,line,.009,.21,2,basementRiser)
-     b(x,h+.002,line,.26,.004,1.92,0xaba79f)
-     b(x-leg*.1305,h-.011,line,.023,.021,1.94,0x8e8980)
+     b(x-leg*(pitch/2-.0045),h-.105,line,.009,.21,2,basementRiser)
+     b(x,h+.002,line,pitch-.025,.004,1.92,0xaba79f)
+     b(x-leg*(pitch/2-.012),h-.011,line,.023,.021,1.94,0x8e8980)
     }
-    if(court)b(x-leg*.11,h+.003,line,.034,.006,1.96,0x79766e)
+    if(court)b(x-leg*(pitch/2-.0325),h+.003,line,.034,.006,1.96,0x79766e)
     else{
      // Stone lip and shallow grooves on the downhill edge, 121318 138–142.
      step(x-leg*.133,h-.01,line,.019,.02,1.96,0xb5b0a5)
@@ -1362,8 +1365,8 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
     }
    }
    if(court&&leg===-1){
-    for(const j of [0,3,6,9]){
-     const dx=(j+.5)*run,y=low+.88+dx*rise/run
+    for(const j of [0,3,6,9,12]){
+     const dx=(j+.5)*pitch,y=low+.88+dx*rise/pitch
      b(edge-dx,y-.095,z+1.914,.035,.038,.14,steel)
      b(edge-dx,y-.046,z+1.86,.036,.12,.035,steel)
     }
@@ -1376,17 +1379,17 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
     for(const index of [10,13,16]){
      const x=leg===1?-64.12+index*.28:-64.1+index*8.2/29
      const anchor=leg===1?z-1.94:z+2.05
-     const y=origin+dy*(x-turn)/(n*run)+.88
+     const y=origin+dy*(x-turn)/(n*pitch)+.88
      tube([x,y,outer],[x,y-.082,outer],.014)
      tube([x,y-.082,outer],[x,y-.082,anchor],.014)
      tube([x,y-.082,anchor+leg*.03],[x,y-.082,anchor],.04)
     }
-   }else incline((edge+turn)/2,mid+dy/2+.88,z+leg*side*.058,n*run,dy,false,railMat)
-   incline((edge+turn)/2,origin+dy/2+.88,z+leg*side*1.86,n*run,dy,false,metal)
+   }else incline((edge+turn)/2,mid+dy/2+.88,z+leg*side*.058,n*pitch,dy,false,railMat)
+   incline((edge+turn)/2,origin+dy/2+.88,z+leg*side*1.86,n*pitch,dy,false,metal)
    tube([court?-63.91:-63.72,origin+.88,z+leg*side*1.86],[turn,origin+.88,z+leg*side*1.86])
   }
   if(court)for(const x of [turn+.28,turn+1.14,turn+1.98,edge-.39]){
-   const y=mid+(x-turn)*rise/run+.88
+   const y=mid+(x-turn)*rise/pitch+.88
    tube([x,y,27.14],[x,y-.09,27.14],.014)
    tube([x,y-.09,27.14],[x,y-.09,26.99],.014)
    tube([x,y-.09,27.014],[x,y-.09,26.99],.042)

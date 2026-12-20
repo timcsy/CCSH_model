@@ -24,12 +24,12 @@ westStair((...b)=>boxes.push(b),{add(mesh){
  if(mesh.geometry.type==="CylinderGeometry"&&mesh.geometry.parameters.radiusTop===.199)seats.push(mesh)
 }})
 assert.equal(posts.length,1)
-assert.equal(posts[0].count,36)
+assert.equal(posts[0].count,42)
 assert.ok(posts[0].instanceMatrix.array.every(Number.isFinite))
 assert.equal(bends.length,2)
 for(const [i,r] of bends.entries()){
  assert.ok(Math.abs(r.position.y-(3.027272727+.88+i*1.85))<1e-6)
- assert.ok(Math.abs(r.position.x-[-59.475,-62.715][i])<1e-6)
+ assert.ok(Math.abs(r.position.x-[-59.475,-62.70][i])<1e-6)
  assert.equal(r.position.z,29)
  const apex=r.position.clone().set(0,.058,0).applyQuaternion(r.quaternion)
  assert.ok(Math.abs(apex.x-(i?-.058:.058))<1e-6)
@@ -72,7 +72,7 @@ for(const dir of [1,-1]){
    x=u;z=v;y=h
   }
  }
- assert.equal(steps,lower===30?30:22)
+ assert.equal(steps,lower===30?34:22)
  assert.equal(down,lower===30?4:0)
  assert.equal(k,dir===1?2:1)
 }
@@ -351,7 +351,7 @@ for(const z of [28,30]){
   assert.ok(Math.abs(westY(1,x,z)-y)<1e-6)
   assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(x-a)<=w/2+.001&&Math.abs(z-c)<=d/2+.001&&Math.abs(b+t/2-y)<.005))
  }
- assert.ok(Math.abs(westY(1,-59.64,z)-y)>.16)
+ assert.ok(Math.abs(westY(1,-59.64,z)-y-(z===30?1:-1)*3.7/26)<1e-6)
 }
 assert.equal(westMove(1,-58.25,31.5,-58.29,31.5),0)
 // 100416 02:42. Reach the mat, keep clear of the jambs and chair.
@@ -581,8 +581,8 @@ for(const side of [-1,1])assert.ok(boxes.some(([x,y,z,w])=>
  Math.abs(x+w/2-bends[0].position.x)<1e-6&&Math.abs(x-w/2+59.58)<1e-6&&
  Math.abs(y-bends[0].position.y)<1e-6&&Math.abs(z-29-side*.058)<1e-6))
 assert.ok(boxes.some(([x,y,z,w,h,d])=>x===-63.957&&d===1.97&&Math.abs(y-h/2-3.7)<1e-6))
-for(let j=0;j<11;j++){
- const edge=-59.58-j*.285
+for(let j=0;j<13;j++){
+ const edge=-59.58-j*.24
  for(const dx of [-.001,.001]){
   const y=westY(1,edge+dx,30)
   const top=Math.max(...boxes.filter(([x,b,z,w,h,d])=>Math.abs(edge+dx-x)<w/2&&Math.abs(z-30)<d/2&&b-h/2<y+1.8).map(([,b,,,h])=>b+h/2))
