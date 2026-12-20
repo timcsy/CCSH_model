@@ -22,7 +22,7 @@ routes.push([1,[...cabinet,...grille.slice(6)]],[1,[...cabinet,...grille.slice(0
 // From the stair to the blue tiles and back to the common landing.
 const cleaningTurn=[[-53.36,44.52],[-53.36,46.18],[-52.24,46.18],[-53.36,46.18],[-53.36,44.52]]
 
-routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,39.64],[-58,39.64],[-58,38.92],[-60.14,38.92],[-58,38.92],[-58,44.57],[-53,44.57]]])
+routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,39.64],[-58,39.64],[-58,39.86],[-60.14,39.86],[-58,39.86],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
@@ -201,13 +201,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const x of [-52.8,-51.46,-49.25]){
     if(!hit(x,.31,51.58)||hit(x,.31,51.78)||hit(x,.48,51.58))errors.push(['street curb',x])
    }
+   // 170957 24.6–27.5. Check full-depth opening beside the new
+   // jamb and make sure the side route is not blocked by the old screen.
+   for(const y of [3.88,4.42,4.91,5.51]){
+    for(const v of [41.16,41.44,41.59])if(!hit(-59.24,y,v))errors.push(['missing rail pier',y,v])
+    for(const v of [39.74,39.86,39.98])if(hit(-59.24,y,v))errors.push(['false screen across vestibule',y,v])
+   }
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){
-    const z=41.865+col*.25
+    const z=41.6275+(col+.5)*.2575
     for(let row=0;row<11;row++){
      const y=4.115+row*.25
-     if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.125))errors.push(['grille bar',col,row])
+     if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.12875))errors.push(['grille bar',col,row])
      if(col>=7&&row===0){
       if(!hit(-59.24,y,z)||hit(-59.2,y,z))errors.push(['missing recessed sill',col])
       continue
@@ -288,9 +294,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
     // The 14 angled blades are excluded from the axis-aligned solid set.
     const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-     Math.abs(m[12]+58.18)<.001&&Math.abs(m[14]-38.40)<.001&&Math.abs(m[6]+.027)<.001)
-    if(tourMove(1,-58,38.65,-58,38.61)!==false||blades.length!==14||
-       !solid(-58,4.58,38.41)||!solid(-58,5.49,38.41))errors.push(['louvre return',blades.length])
+     Math.abs(m[12]+58.18)<.001&&Math.abs(m[14]-39.34)<.001&&Math.abs(m[6]+.027)<.001)
+    if(tourMove(1,-58,39.61,-58,39.56)!==false||blades.length!==14||
+       !solid(-58,4.58,39.35)||!solid(-58,5.49,39.35))errors.push(['louvre return',blades.length])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
@@ -786,8 +792,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    for(const z of [35.77,36.10])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
    if(!solid(-54.02,4.71,35.27))errors.push(['missing fire box'])
-   for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
+   for(const [u,v,du,dv] of [[-60.14,39.86,-.05,0],[-59.81,39.60,0,-.05],[-59.81,40.02,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
+   }
+   // 170957 25.5. Walk across the line previously blocked by the
+   // sign cheek and look past its corner to the handrail anchor.
+   for(let i=1;i<=50;i++){
+    const x=-55.5-i*.05
+    if(tourMove(1,x+.05,40.5,x,40.5)!==1||tourHeight(1,x,40.5)!==3.7||
+       solid(x,4.45,40.5))errors.push(['shortened landing return',x])
+   }
+   for(let i=1;i<32;i++){
+    const t=i/32
+    if(solid(-55.89-3.19*t,5.35-.74*t,40.14+1.05*t))errors.push(['obscured rail anchor',i])
    }
    // 170957 20.65–23.3. Sign wall, short rail and the opening
    // toward the toilet must all coexist after the arcade cut.
