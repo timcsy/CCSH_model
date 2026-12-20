@@ -270,9 +270,9 @@ for(let z=36.5;z<39.15;z+=.04){
 const flank=boxes.find(([x,h,z,w,t])=>z===36.57&&t===3.24&&x< -56.22)
 assert.ok(flank&&flank[3]/1.88>.45&&flank[3]/1.88<.60)
 // Facing south, the three-column strip is east of the solid panel.
-const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>46.67&&z<46.74&&w===.087&&h>3&&x>-57.7&&x<-56.89)
+const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>46.67&&z<46.74&&w===.068&&h>2.7&&x>=-57.7&&x<-57)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
-assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>46.62&&w>1.15&&h>3.4))
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.275)<.001&&z>46.62&&Math.abs(w-1.15)<.001&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
 const faceWidth=lights[0][5]-.036
@@ -472,6 +472,13 @@ for(const sign of [-1,1]){
 const startX=-59-9*.285
 // 121318 156–159. Follow both arms and the supporting post of the
 // low return. No solid end wall may project over the short treads.
+// 100416 99.24 s. All 42 openings are clear below the lintel.
+for(let col=0;col<3;col++)for(let row=0;row<14;row++){
+ const x=-57.70+(col+.5)*.2,h=3.81+(row+.5)*.2
+ assert.ok(!returnAt(x,h,46.72))
+ assert.ok(returnAt(x-.1,h,46.72)&&returnAt(x,h-.1,46.72))
+}
+assert.ok(returnAt(-58,6.9,45.4)&&!returnAt(-58,6.26,45.4))
 const gripY=3.7+9*3.7/22+.92
 function returnAt(x,y,z){
  return boxes.some(([u,h,v,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2)

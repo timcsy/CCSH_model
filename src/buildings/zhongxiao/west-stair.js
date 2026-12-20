@@ -46,7 +46,9 @@ export const southRunOffset=6
 const shift=southRunOffset
 // 121318 155–163. The visible strip ends at the cleaning tools.
 // The continuation beyond the grille is not established.
-const screenLeft=-56.90,screenRight=screenLeft-.79,jambFace=-58.85
+// 100416 99.24 s: fourteen clear openings between the sill and beam.
+// Each opening shares its pitch with the adjacent courses.
+const narrowPitch=.20,screenRight=-57.70,screenLeft=screenRight+3*narrowPitch,jambFace=-58.85
 // 121318 frame 214, 140600 frame 258. The front return is about
 // half the double doorway. Use both ends of the finished partition to place the lights.
 const wallStart=36.48,returnFace=-57.28
@@ -314,8 +316,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // Return the wall at the stair jamb. The strip and the tiled
    // floor share a back edge, independent of the screen upstairs.
    const back=z+pocketDepth
-   for(let i=0;i<=3;i++)b(lo+i*(hi-lo)/3,base+height/2,back,.087,height,.085,stone)
-   for(let i=0;i<13;i++)b((lo+hi)/2,base+i*height/13,back,hi-lo,.087,.085,stone)
+   const sill=.11,rows=14,web=.068
+   b((lo+hi)/2,base+sill/2,back,hi-lo,sill,.15,stone)
+   for(let i=0;i<=3;i++)b(lo+i*narrowPitch,base+sill+rows*narrowPitch/2,back,web,rows*narrowPitch,.12,stone)
+   for(let i=0;i<=rows;i++)b((lo+hi)/2,base+sill+i*narrowPitch,back,hi-lo,web,.12,stone)
    b((hi-55.8)/2,base+1.72,back,-55.8-hi,3.44,.18,stone)
    b(jambFace-.08,base+1.72,(z+back)/2,.16,3.44,pocketDepth+.12,stone)
    b((jambFace-55.8)/2,top-.13,(z+back)/2,-55.8-jambFace,.26,pocketDepth+.18,stone)
@@ -1200,9 +1204,19 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // subtraction would otherwise slice the jamb and uncover the grille.
    const solidX=(screenRight+jambFace)/2,solidWidth=screenRight-jambFace
    step(solidX,base+1.72,z+2.005+pocketDepth,solidWidth,3.44,.18,stone)
-   for(let j=1;j<8;j++)step(solidX,base+j*.47,z+1.91+pocketDepth,solidWidth,.012,.012,0x77736d)
+   for(let j=1;j<=4;j++)step(solidX,base+j*.63,z+1.91+pocketDepth,solidWidth,.012,.012,0x77736d)
    // 100416 103.8. Header spans the narrow panel and meets the stair jamb.
-   step(-57.865,base+3.19,z+1.835+pocketDepth,1.97,.56,.34,stone)
+   step((jambFace+screenLeft)/2,base+3.19,z+1.835+pocketDepth,screenLeft-jambFace,.56,.34,stone)
+   // 99.0–99.4 and 103.8 s. Separate forward beam and two conduits
+   // following the top of the wall. The small box has a blue lower tab.
+   const faceZ=z+1.88
+   step((jambFace+returnFace)/2,base+3.15,faceZ,returnFace-jambFace,.56,.28,stone)
+   for(const h of [2.63,2.68])tube([returnFace-.044,base+h,front],[returnFace-.044,base+h,wallEnd],.017)
+   for(let i=0;i<8;i++)step(returnFace-.039,base+2.655,front+.25+i*1.1,.078,.12,.024,steel)
+   const unitZ=wallEnd-1.20
+   step(returnFace-.037,base+1.93,unitZ,.074,.205,.16,0x706e67)
+   step(returnFace-.08,base+1.94,unitZ,.03,.18,.146,0xd3cfc1)
+   step(returnFace-.098,base+1.88,unitZ,.009,.034,.096,0x426786)
    // Horizontal joint in the terrazzo, continuous up the return.
    step(-58.09,base+.001,arrowZ,1.62,.002,.008,0x766f64)
    // Solid jamb at the end of the perforated wall. Switch faces the stair.
