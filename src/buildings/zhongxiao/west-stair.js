@@ -1,4 +1,4 @@
-import {cabinetShift,wcCorner,wcMove,westRestroom} from './west-restroom.js'
+import {galleryFace,wcCorner,wcMove,westRestroom} from './west-restroom.js'
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
 import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
@@ -728,11 +728,11 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    }
   }
   // 2F has its own tiled reveal behind the return and one round
-  // riser at the service wall. Only 3F retains the older bay line.
+  // riser at the service wall. 3F meets the low gallery wall directly.
   if(k===2){
    b(-59.05,h+1.59,31.44,.22,3.18,.87,tile)
    const riser=new Mesh(new CylinderGeometry(.051,.051,3.26,16),new MeshStandardMaterial({color:0xb42430}))
-   const rx=-58.87+cabinetShift.x,rz=34.48+cabinetShift.z
+   const rx=galleryFace+.073,rz=34.48
    riser.position.set(rx,h+1.63,rz)
    scene.add(riser)
    tube([rx,h+.14,rz],[rx,h+.14,rz-.208],.017)
@@ -1723,14 +1723,14 @@ function westOffice(box,h,scene){
  for(const y of [1.48,2.58])b(-51.19,y,34.263,.064,.032,.175,0x82847d)
  for(const x of [-51.87,-51.39])b(x,1.26,34.059,.055,.19,.023,0x85857e)
  b(-51.62,1.026,34.059,.277,.241,.023,0xc7d1d5)
- const fireBox=(x,y,z,...rest)=>b(x+cabinetShift.x,y,z+cabinetShift.z,...rest)
+ const fireBox=(x,y,z,...rest)=>b(x,y,z,...rest)
  // Fire panel and return behind the riser, 121318 121–125.
  fireBox(-58.873,1.18,35.275,.137,1.65,1.02,frame)
  fireBox(-58.85,1.76,35.99,.15,.58,.4,0xb8ae96)
  for(const dz of [-.1,.1])fireBox(-58.765,1.76,35.99+dz,.023,.52,.19,frame)
  fireBox(-58.857,1.18,35.275,.17,1.65,.71,frame)
  fireBox(-58.766,1.58,35.275,.022,.018,.71,0x766c61)
- for(const z of [35.12,35.43])bell(-58.75+cabinetShift.x,1.76,z+cabinetShift.z,.082,true)
+ for(const z of [35.12,35.43])bell(-58.75,1.76,z,.082,true)
  fireBox(-58.87,2.12,34.86,.07,.07,.76,red)
  for(const z of [34.934,35.616])fireBox(-58.764,1.123,z,.026,1.49,.017,0x817b70)
  fireBox(-58.746,1.18,35.575,.046,.168,.032,0x52514d)

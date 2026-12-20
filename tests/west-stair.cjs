@@ -718,7 +718,12 @@ for(const k of [2,3]){
  assert.ok(returnAt(-63.27,y+1.47,39.65))
  assert.ok(!returnAt(-63.27,y+.45,39.575))
  assert.ok(returnAt(-61.91,y+1.2,39.575))
- assert.ok(returnAt(-61.53,y+1.2,38.99))
+ assert.ok(returnAt(k===2?-58.96:-61.53,y+1.2,38.99))
+ if(k===2)for(let v=34.68;v<39.54;v+=.04){
+  assert.ok(returnAt(-58.96,y+1.2,v))
+  assert.equal(westMove(k,-58.4,v,-58.5,v),0)
+  assert.equal(westMove(k,-58.1,v-.04,-58.1,v),k)
+ }
 }
 // Same door axes and uninterrupted left approach on all three floors.
 for(const k of [1,2,3]){

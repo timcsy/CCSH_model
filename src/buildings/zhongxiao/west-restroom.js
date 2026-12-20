@@ -1,14 +1,16 @@
 // Local west-wing axes. The fire cabinet is on the east face of the
 // service block. The WC starts at its south return, not at the stair screen.
 // 100416 79–83: first nosing to WC face, 170957 24–27: side passage.
-// The service block, including its riser, moves rigidly on all floors.
+// 121318 frames 111–123. The 3F riser meets the open gallery parapet.
+export const galleryFace=-58.9
 export const wcCorner={east:-61.47,jamb:-63.91,west:-65.30,z:39.575,screen:41.52,wall:.15}
 export const cabinetShift={x:wcCorner.east+58.9,z:wcCorner.z-36.43}
-const {east,jamb,west,z,screen,wall}=wcCorner
+const {east:sharedEast,jamb,west,z,screen,wall}=wcCorner
 export function wcMove(k,x,v){
  if(k!==2&&k!==3)return null
  if(v<=33.48||x<west-.28||x> -56)return null
  if(k===2&&v<34.64)return null
+ const east=k===2?galleryFace:sharedEast
  if(v<=z+.35){
   if(x<east+.49)return 0
   if(k===2&&x> -58.72)return null
@@ -22,6 +24,7 @@ export function wcMove(k,x,v){
  return k===3?0:null
 }
 export function westRestroom(b,k){
+ const east=k===2?galleryFace:sharedEast
  const h=k*3.7,stone=0x9c9990,trim=0xe5e3d9
  const panel=(a,c,n,s,bottom,top,color=stone)=>b((a+c)/2,h+(bottom+top)/2,(n+s)/2,c-a,top-bottom,s-n,color)
  const face=(a,c,bottom,top,color)=>panel(a,c,z-wall/2,z+wall/2,bottom,top,color)
