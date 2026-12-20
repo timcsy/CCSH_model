@@ -65,7 +65,7 @@ for(const dir of [1,-1]){
    const h=westY(k,u,v)
    if(Math.abs(h-y)>.001)steps++
    if((h-y)*dir<-.001)down++
-   assert.ok(((h-y)*dir>=-1e-6||lower===30&&u===-58&&v>30.95&&v<32.2&&k===1)&&Math.abs(h-y)<.17,[u,v,h,y])
+   assert.ok(((h-y)*dir>=-1e-6||lower===30&&u===-58&&v>30.35&&v<31.6&&k===1)&&Math.abs(h-y)<.17,[u,v,h,y])
    const under=boxes.filter(([p,q,r,w,t,d])=>Math.abs(p-u)<w/2+.0001&&Math.abs(r-v)<d/2+.0001)
    assert.ok(under.some(([,q,,,t])=>Math.abs(q+t/2-h)<.005),['no slab',u,v,h])
    assert.ok(!under.some(([,q,,,t])=>q+t/2>h+.18&&q-t/2<h+1.9),['ceiling',u,v,h])
@@ -82,16 +82,16 @@ assert.equal(westMove(1,-60,divider-.29,-60,divider-.24),0)
 }
 // 140600 235–254. Approach the recessed wood fronts across the
 // previous stop and verify the level floor right up to the cabinet.
-for(let i=0;i<60;i++){
+for(let i=0;i<53;i++){
  const x=-57.04-i*.04
  assert.equal(westMove(1,x+.04,33.26,x,33.26),1)
  assert.equal(westY(1,x,33.26),3.7)
  assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<=w/2+1e-8&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
 }
-for(const z of [32.26,32.27,32.28,32.45])assert.equal(westMove(1,-58.7,z,-58.76,z),0)
-for(const z of [32.46,33.26,33.86,34.3]){
- assert.equal(westMove(1,-59.36,z,-59.40,z),1)
- assert.equal(westMove(1,-59.40,z,-59.42,z),0)
+for(const z of [31.66,31.67,31.68,31.85])assert.equal(westMove(1,-58.7,z,-58.76,z),0)
+for(const z of [31.86,32.46,33.26,33.86,34.3]){
+ assert.equal(westMove(1,-59.08,z,-59.12,z),1)
+ assert.equal(westMove(1,-59.12,z,-59.14,z),0)
  assert.equal(westMove(1,-59.42,z,-59.66,z),0)
 }
 assert.equal(westMove(2,-58.58,33.26,-58.62,33.26),0)
@@ -172,6 +172,14 @@ assert.ok(!readingFree(-9.69,35.42))
 assert.ok(readingFree(-9.69,36.3))
 for(let x=-28;x< -18.4;x+=.05)assert.ok(readingFree(x,33.26))
 for(let x=-17.72;x< -11;x+=.05)assert.ok(readingFree(x,35.1))
+// The lower side passage remains level alongside the first riser.
+for(const z of [30.41,30.48,30.53]){
+ assert.equal(westMove(1,-56.62,z,-56.58,z),0)
+ assert.equal(westMove(1,-55.3,z-.04,-55.3,z),1)
+ assert.equal(westY(1,-55.3,z),3.7-4*3.7/22)
+ assert.ok(westY(1,-57.3,z)>westY(1,-55.3,z))
+}
+assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+59.05)<w/2&&Math.abs(z-31.81)<d/2&&Math.abs(y-5.1)<h/2))
 // 140600 and 140832: the sloping cheek separates the wooden strip
 // from the stairs. The central path and the lower sightline stay clear.
 for(const z of [31.09,31.46,31.92,32.12]){
@@ -179,8 +187,8 @@ for(const z of [31.09,31.46,31.92,32.12]){
  assert.equal(westMove(1,-57.3,z,-57.35,z),1)
 }
 for(const x of [-57.9,-57.5,-57.1]){
- for(let i=0;i<170;i++){
-  const z=30.65+(i+.37)*.012,y=westY(1,x,z)
+ for(let i=0;i<220;i++){
+  const z=30.05+(i+.37)*.012,y=westY(1,x,z)
   const faces=boxes.filter(([a,b,c,w,t,d])=>Math.abs(x-a)<w/2&&Math.abs(z-c)<d/2&&b-t/2<y+1.8)
   const high=Math.max(...faces.map(([,b,,,t])=>b+t/2))
   assert.ok(Math.abs(high-y)<.005,[x,z,y,high])
@@ -545,13 +553,13 @@ for(const z of [33.3,35.33]){
 for(const z of [34.44,34.65,35.32,36.35]){
  assert.ok(boxes.some(([x,y,d,w,t,l,c])=>Math.abs(x+58)<w/2&&Math.abs(d-z)<l/2&&Math.abs(y+t/2-3.7)<.001&&c===0x65666a))
 }
-assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.688)<.001&&Math.abs(d-.728667)<.001&&z-d/2>=32.225&&z+d/2<=34.48&&h===.177).length,27)
+assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.408)<.001&&Math.abs(d-.858667)<.001&&z-d/2>=31.625&&z+d/2<=34.27&&h===.177).length,27)
 // 140600 242. Paired high ends, west notice and clear lintel.
 for(const x0 of [-58.53,-56.2]){
- assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>32&&z<32.15&&h===1.24))
+ assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>31.4&&z<31.55&&h===1.24))
 }
 assert.ok(boxes.some(([x,y,z,w,h])=>x===-57.53&&z===31.19&&y-h/2>=3.7+2.3))
-assert.ok(boxes.some(([x,y,z])=>x===-58.427&&z===31.91))
+assert.ok(boxes.some(([x,y,z])=>x===-58.427&&Math.abs(z-31.31)<.001))
 
 assert.equal(cheeks.length,2)
 for(const mesh of cheeks){
@@ -671,9 +679,9 @@ assert.equal(westMove(1,-56.30,35,-56.39,35),1)
 // terminate before the timber, even at the same elevation.
 for(const x of [-58.31,-56.42]){
  assert.ok(rails.some(r=>Math.abs(r.position.x-x)<.001&&Math.abs(r.position.y-4.61)<.001&&
-  Math.abs(r.position.z-31.9935)<.001&&Math.abs(r.geometry.parameters.height-.337)<.001))
+  Math.abs(r.position.z-31.3935)<.001&&Math.abs(r.geometry.parameters.height-.337)<.001))
 }
-for(const z of [31.1425,31.4275,31.7125,31.9975]){
+for(const z of [30.5425,30.8275,31.1125,31.3975]){
  const tread=boxes.find(([,y,d,,t])=>Math.abs(z-d)<.0001&&y<3.7&&t===.21)
  assert.ok(tread&&Math.abs(tread[0]-tread[3]/2+58.44)<1e-5&&Math.abs(tread[0]+tread[3]/2+56.29)<1e-5)
 }
