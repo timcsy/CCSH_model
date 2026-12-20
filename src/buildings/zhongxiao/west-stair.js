@@ -162,7 +162,8 @@ export function westMove(k,x,z,u,v){
    return v<39.04&&dx>-.14&&dx<2.6?1:0
   }
   if(u>=-57.55&&u< -52.08&&v>=33.5&&v<36.88){
-   if(u> -53.29&&v>34.02)return 0
+   // The projecting tray reaches z=33.932. Preserve shoulder clearance.
+   if(u> -53.29&&v>33.70)return 0
    return 1
   }
   const open=passageMove(u,v)
@@ -739,11 +740,29 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // At mid-height its projected width is about half the paired leaves.
    const cx=curtainX
    b(-52.33,h+1.62,35.3,.16,3.24,2.54,stone)
-   for(const [left,right] of [[returnFace,cx-.94],[cx+.94,-52.25]]){
+   // 100416 116–119 s: two sliding upper panes beside the transom.
+   // Build the opening in the wall so the joints stop at the jambs.
+   const winL=-53.91,winR=-52.75,sill=1.89,head=2.99
+   function wallPiece(left,right,bottom=0,end=3.24){
     const x=(left+right)/2
-    b(x,h+1.62,36.57,right-left,3.24,.18,stone)
-    for(let j=1;j<=5;j++)b(x,h+j*.61,36.476,right-left,.012,.01,0x747168)
+    b(x,h+(bottom+end)/2,36.57,right-left,end-bottom,.18,stone)
+    for(let j=1;j<=5;j++)if(j*.61>bottom&&j*.61<end)
+     b(x,h+j*.61,36.476,right-left,.012,.01,0x747168)
    }
+   wallPiece(returnFace,cx-.94)
+   wallPiece(cx+.94,winL)
+   wallPiece(winR,-52.25)
+   wallPiece(winL,winR,0,sill)
+   wallPiece(winL,winR,head)
+   const midX=(winL+winR)/2
+   for(const y of [sill+.034,head-.034])b(midX,h+y,36.545,winR-winL,.068,.18,tile)
+   for(const x of [winL+.025,winR-.025])b(x,h+2.44,36.55,.05,1,.15,steel)
+   for(const side of [-1,1]){
+    const z=36.555+side*.024
+    b(midX+side*.272,h+2.44,z,.512,.964,.016,side<0?0x898659:0x989662)
+    b(midX+side*.008,h+2.44,z,.035,.97,.046,tile)
+   }
+   b(midX,h+sill+.01,36.44,1.20,.03,.084,steel)
    for(let j=1;j<=5;j++)b(-52.414,h+j*.61,35.3,.01,.012,2.54,0x747168)
    // 100416 01:56 and 140832 0. Preserve the two transom panels.
    b(cx,h+3.115,36.57,1.88,.25,.18,stone)
@@ -785,26 +804,42 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(cx-.117,h+.974,36.462,.113,.057,.09,0x8b7752)
    b(cx-.058,h+1.298,36.454,.023,.24,.045,steel)
    b(cx,h+.012,36.441,1.91,.024,.27,stone)
-   b(-54.04,h+2.26,36.443,.46,.163,.065,0x453e37)
-   b(-54.04,h+2.26,36.406,.42,.13,.014,tile)
-   b(-53.14,h+2.46,36.436,1.28,1.02,.075,tile)
-   for(const x of [-53.45,-52.83])b(x,h+2.46,36.385,.577,.92,.03,0xa39e76)
+   b(-54.12,h+2.26,36.443,.32,.163,.065,0x453e37)
+   b(-54.12,h+2.26,36.406,.29,.13,.014,tile)
    b(-53.99,h+1.33,36.44,.14,.09,.05,tile)
-   b(-52.469,h+1.49,35.32,.095,1.12,.89,tile)
-   b(-52.48,h+1.49,35.32,.11,1.04,.84,0x95aaa4)
-   b(-52.72,h+.79,35.32,.62,.15,.8,0xc1b095)
-   b(-52.75,h+.868,35.32,.39,.013,.54,0x776f60)
-   b(-52.59,h+.95,35.32,.05,.19,.05,steel)
-   b(-52.65,h+1.04,35.32,.17,.04,.05,steel)
-   b(-52.56,h+.43,35.32,.07,.66,.07,steel)
-   for(const z of [35,35.64])b(-52.72,h+.889,z,.62,.059,.15,0xc1b095)
-   b(-52.994,h+.889,35.32,.072,.059,.52,0xc1b095)
-   b(-52.71,h+.96,36.08,.53,.54,.53,steel)
-   b(-52.984,h+.96,36.08,.03,.37,.45,0x494744)
-   for(const x of [-52.94,-52.49])for(const z of [35.86,36.3])b(x,h+.35,z,.045,.7,.045,steel)
-   b(-52.67,h+.98,34.58,.49,1.96,.53,0x58585a)
-   for(const y of [1.18,1.61])b(-52.922,h+y,34.58,.01,.28,.21,0xcdc9bc)
-   for(let j=0;j<5;j++)b(-52.922,h+.22,34.48+j*.05,.012,.145,.018,0x31302e)
+   // 121318 207–210 and 100416 115–116 s. Keep the aisle face
+   // of the dispenser flush with the side wall, clear of the mirror.
+   const dark=0x383d41,caseGrey=0x787d81,basin=0xc1b095
+   b(-52.66,h+.89,34.27,.49,1.74,.46,caseGrey)
+   b(-52.66,h+.049,34.27,.45,.098,.42,dark)
+   b(-52.66,h+1.21,34.024,.455,.99,.03,tile)
+   b(-52.66,h+1.05,34.003,.31,.38,.018,dark)
+   b(-52.66,h+.845,33.985,.39,.06,.106,steel)
+   b(-52.66,h+1.48,34.003,.28,.14,.016,0x48545a)
+   for(const y of [1.16,1.58])b(-52.913,h+y,34.27,.012,.29,.24,0xcdc9bc)
+   for(let j=0;j<7;j++)b(-52.913,h+.275,34.19+j*.026,.012,.19,.012,dark)
+   const washZ=35.16
+   b(-52.46,h+1.42,washZ,.075,1.03,.82,steel)
+   b(-52.505,h+1.42,washZ,.02,.995,.78,0x9cafa9)
+   b(-52.72,h+.75,washZ,.62,.075,.81,basin)
+   b(-52.72,h+.79,washZ,.46,.008,.64,0xa5947c)
+   for(const z of [washZ-.36,washZ+.36])b(-52.72,h+.83,z,.62,.10,.09,basin)
+   for(const x of [-52.99,-52.46])b(x,h+.83,washZ,.08,.10,.64,basin)
+   tube([-52.72,h+.795,washZ],[-52.72,h+.798,washZ],.033)
+   tube([-52.5,h+.85,washZ],[-52.5,h+1.02,washZ],.027)
+   tube([-52.5,h+1.02,washZ],[-52.65,h+1.02,washZ],.022)
+   tube([-52.72,h+.71,washZ],[-52.72,h+.47,washZ],.028)
+   tube([-52.72,h+.47,washZ],[-52.41,h+.47,washZ],.028)
+   // Adjacent metal unit on a separate stand, with a raised rear panel.
+   const unit=36.03
+   b(-52.71,h+.74,unit,.53,.55,.53,caseGrey)
+   for(const x of [-52.94,-52.49])for(const z of [unit-.22,unit+.22])
+    b(x,h+.23,z,.038,.46,.038,steel)
+   b(-52.71,h+.455,unit,.56,.034,.56,steel)
+   b(-52.985,h+.74,unit,.024,.42,.42,dark)
+   for(const y of [.59,.86])b(-53.005,h+y,unit,.02,.018,.38,steel)
+   b(-52.49,h+1.09,unit,.08,.15,.47,steel)
+   b(-52.537,h+1.09,unit,.016,.06,.32,dark)
   }
  }
  for(const s of stairs){

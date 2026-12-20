@@ -271,6 +271,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      const tops=solids.filter(m=>Math.abs(m[12]-x)<m[0]/2&&Math.abs(m[14]-z)<m[10]/2&&Math.abs(m[13]+m[5]/2-3.7)<.001)
      if(tops.length!==1||Math.abs(tops[0][5]-.018)>.001||!solid(x,3.42,z))errors.push(['landing tile overlap or missing soffit',x,z,tops.length])
     }
+    // 100416 115–119 s. Two recessed panes, stand, tap and dispenser.
+    for(const side of [-1,1]){
+     const x=westShift-53.33+side*.272
+     if(!solid(x,6.14,36.555+side*.024)||solid(x,6.14,36.49)||solid(x,6.14,36.64)||
+        !solid(x,5.60,36.44))errors.push(['high window reveal',side])
+    }
+    for(const [local,y,z] of [[-52.66,4.55,33.985],[-52.51,5.12,35.16],[-52.72,4.45,35.16],[-52.94,3.9,35.81]]){
+     if(!solid(westShift+local,y,z))errors.push(['wash bay',local,y,z])
+    }
     // 100416 99.24 s. Check the assembled opening at three depths.
     for(let col=0;col<3;col++)for(let row=0;row<14;row++){
      const x=westShift-57.70+(col+.5)*.2,h=3.81+(row+.5)*.2

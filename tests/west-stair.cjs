@@ -292,6 +292,10 @@ for(let x=-61.25;x< -59;x+=.03){
 assert.equal(westMove(1,-57.56,34.4,-57.51,34.4),1)
 assert.equal(westMove(1,-57.51,34.4,-57.46,34.4),0)
 
+for(const x of [-52.89,-52.68,-52.42]){
+ assert.equal(westMove(1,x,33.64,x,33.69),1)
+ assert.equal(westMove(1,x,33.69,x,33.73),0)
+}
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
 for(const x of [-56.34,-55.21,-54.48,-53.42]){
  for(let j=-13;j<36;j++){
