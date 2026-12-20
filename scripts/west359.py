@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--depth-walk": (391, [("post795",79.55),("post80",80.15),("end81",81),("lip82",82),("front83",83),("turn84",84),("pair8447",84.47),("cross24",24.6),("cross26",26.5),("cross27",27.5)]),
     "--jamb-pair": (390, [("post795",79.55),("post80",80.15),("lip82",82),("front83",83),("turn84",84),("pair8447",84.47),("side8485",84.85),("open85",85),("header86",86),("floor8865",88.65)]),
     "--rake-walk": (389, [("foot76",76),("step78",78),("post79",79),("post795",79.55),("post80",80.15),("end81",81),("down2775",27.75),("down3035",30.35)]),
     "--return-walk": (388, [("down2775",27.75),("down28",28),("down285",28.5),("down2875",28.75),("down2925",29.25),("down30",30),("down3035",30.35),("rise69",69.5),("rise79",79),("rise80",80)]),
@@ -52,7 +53,7 @@ for i,(name,t) in enumerate(frames):
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']
         caption = f'{clip}  frame {t}'
     else:
-        clip = ('162848' if name=='outside' else '170957') if version==362 else '170957' if version in (386,387,388,389) and name.startswith(('cross','reverse','down')) else '100416'
+        clip = ('162848' if name=='outside' else '170957') if version==362 else '170957' if version in (386,387,388,389,391) and name.startswith(('cross','reverse','down')) else '100416'
         if version==363 and name in ('whole','wall'):
             clip = '170957'
         source = next(Path('references/buildings').glob(f'202612*/*{clip}.mp4'))

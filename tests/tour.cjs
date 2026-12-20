@@ -4,13 +4,13 @@ const {chromium}=require('playwright-core')
 const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
- [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,39.64],[-55.35,39.64],[-55.35,37.12],[-53.36,37.12],[-53.36,33.26],
+ [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,40.04],[-55.35,40.04],[-55.35,37.12],[-53.36,37.12],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-36.98],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
  [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-27.95],[5,-27.95],[18.1,-27.95]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
-const grille=[[-52.49,44.57],[-58,44.57],[-58,39.64],[-55.35,39.64],[-55.35,37.12],[-53.36,37.12],[-52.94,36.52],[-52.94,44.52],[-58.3,44.52],[-58.3,42.52],[-53.36,42.52]]
+const grille=[[-52.49,44.57],[-58,44.57],[-58,40.04],[-55.35,40.04],[-55.35,37.12],[-53.36,37.12],[-52.94,36.52],[-52.94,44.52],[-58.3,44.52],[-58.3,42.52],[-53.36,42.52]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-25.32],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,[...grille.slice(2,4),[-55.35,42.12],[-52.94,42.12],grille[7]]])
 const sideBay=[[-53,44.57],[-51,44.57],[-51,49.75],[-51,49.86],[-46.1,49.86],[-51,49.86],[-51,44.57],[-46.1,44.57],[-46.1,39.67],[-46.1,44.57],[-50,44.57],[-48.12,44.57]]
@@ -22,7 +22,7 @@ routes.push([1,[...cabinet,...grille.slice(6)]],[1,[...cabinet,...grille.slice(0
 // From the stair to the blue tiles and back to the common landing.
 const cleaningTurn=[[-53.36,44.52],[-53.36,46.18],[-52.24,46.18],[-53.36,46.18],[-53.36,44.52]]
 
-routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,39.64],[-58,39.64],[-58,39.86],[-60.14,39.86],[-58,39.86],[-58,44.57],[-53,44.57]]])
+routes.push([1,[[-53.36,33.26],[-53.36,37.12],[-55.35,37.12],[-55.35,40.04],[-58,40.04],[-58,40.26],[-60.14,40.26],[-58,40.26],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
@@ -205,7 +205,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // jamb and make sure the side route is not blocked by the old screen.
    for(const y of [3.88,4.42,4.91,5.51]){
     for(const v of [41.16,41.44,41.59])if(!hit(-59.24,y,v))errors.push(['missing rail pier',y,v])
-    for(const v of [39.74,39.86,39.98])if(hit(-59.24,y,v))errors.push(['false screen across vestibule',y,v])
+    for(const v of [40.14,40.26,40.38])if(hit(-59.24,y,v))errors.push(['false screen across vestibule',y,v])
    }
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
@@ -314,14 +314,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     }
     // 84.47–85 s. Open reveals either side of one narrow pier.
     for(const y of [4.05,4.31]){
-     for(const x of [-59.31,-59.65,-58.92,-58.51])if(solid(x,y,39.21))errors.push(['blocked paired reveal',x,y])
-     for(const x of [-59.20,-59.10])if(!solid(x,y,39.21))errors.push(['missing jamb',x,y])
+     for(const x of [-59.31,-59.65,-58.92,-58.51])if(solid(x,y,39.61))errors.push(['blocked paired reveal',x,y])
+     for(const x of [-59.20,-59.10])if(!solid(x,y,39.61))errors.push(['missing jamb',x,y])
     }
     // The 23 angled blades are excluded from the axis-aligned solid set.
     const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-     Math.abs(m[12]+58.55)<.001&&Math.abs(m[14]-39.34)<.001&&Math.abs(m[6]+.026)<.0001)
-    if(tourMove(1,-58,39.61,-58,39.56)!==false||blades.length!==23||
-       !solid(-58.55,4.58,39.35)||!solid(-58.55,5.49,39.35))errors.push(['louvre return',blades.length])
+     Math.abs(m[12]+58.55)<.001&&Math.abs(m[14]-39.74)<.001&&Math.abs(m[6]+.026)<.0001)
+    if(tourMove(1,-58,40.01,-58,39.96)!==false||blades.length!==23||
+       !solid(-58.55,4.58,39.75)||!solid(-58.55,5.49,39.75))errors.push(['louvre return',blades.length])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
@@ -817,8 +817,25 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    for(const z of [35.77,36.10])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
    if(!solid(-54.02,4.71,35.27))errors.push(['missing fire box'])
-   for(const [u,v,du,dv] of [[-60.14,39.86,-.05,0],[-59.81,39.60,0,-.05],[-59.81,40.02,0,.05]]){
+   for(const [u,v,du,dv] of [[-60.14,40.26,-.05,0],[-59.81,40.00,0,-.05],[-59.81,40.42,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
+   }
+   // 100416 82–89 s. Both routes share the landing. The old line
+   // runs into the moved wall. Probe the new opening in both directions.
+   if(!solid(-58,4.7,39.61)||tourMove(1,-58,39.68,-58,39.64)!==false)
+    errors.push(['obsolete landing line'])
+   const baySolids=solids.filter(m=>m[12]+m[0]/2>=-60.05&&m[12]-m[0]/2<=-55.35&&
+    m[14]+m[10]/2>=40.09&&m[14]-m[10]/2<=40.41&&m[13]+m[5]/2>=3.69&&m[13]-m[5]/2<=5.35)
+   const bayHit=(x,y,z)=>baySolids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const v of [40.09,40.26,40.41])for(const dir of [-1,1]){
+    for(let j=1;j<=94;j++){
+     const u=(dir>0?-60.05:-55.35)+dir*j*.05
+     if(tourMove(1,u-dir*.05,v,u,v)!==1||tourHeight(1,u,v)!==3.7||
+        !bayHit(u,3.69,v)||bayHit(u,3.78,v)||bayHit(u,4.55,v)||bayHit(u,5.35,v)){
+      errors.push(['landing crossing',u,v,dir])
+      break
+     }
+    }
    }
    // 170957 25.5. Walk across the line previously blocked by the
    // sign cheek and look past its corner to the handrail anchor.
@@ -836,7 +853,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!solid(-57.09,5.12,41.57)||!solid(-56.967,4.76,41.57))errors.push(['sign wall'])
    const cheek=scene.getObjectByName('west-return-upstand')
    const across=(y,z)=>cheek&&new T.Raycaster(new T.Vector3(-58,y,z),new T.Vector3(1,0,0),0,1.15).intersectObject(cheek).length
-   if(solid(-57.09,5.12,39.64)||solid(-57.09,5.12,42.1)||!across(4.34,41.765)||
+   if(solid(-57.09,5.12,40.04)||solid(-57.09,5.12,42.1)||!across(4.34,41.765)||
       !across(3.72,43.32)||across(4.84,42.1)||across(3.72,43.62))errors.push(['solid return profile'])
    if(!solid(-55.5,7.14,40.4))errors.push(['return ceiling'])
    for(const u of [-56.05,-55.35,-54.31]){

@@ -39,7 +39,10 @@ const returnRun=2.30,lastRiser=carOpening.south-returnRun
 const returnCount=8,topNosing=lastRiser+returnRun/returnCount
 const grillePitch=(45.49-topNosing)/15
 const pierDepth=.5375,vestibuleEnd=topNosing-pierDepth
-const vest=z=>vestibuleEnd-1.84+(z-35.39)
+// 100416 79–89 and 170957 23–27. Leave the stair and its
+// handrail pier fixed. Dimension the facing wall from the last nose.
+const landingDepth=1.9775
+const vest=z=>topNosing-landingDepth+(z-35.39)
 const opening=vest(35.39)
 // 170957 24.6–26.5. The edge of the sign cheek must leave the
 // rail anchor and first openings visible across the landing.
@@ -1034,11 +1037,11 @@ export function buildTour(b,scene){
  // Both door reveals stop beyond the threshold. Only the landing is walkable.
  slab(-60.56,-59.18,vest(35.36),vestibuleEnd,3.7,stone)
  slab(-60.56,-56.18,vest(35.28),vestibuleEnd,6.67,stone)
- wall(-60.56,-59.18,vest(36.82),vestibuleEnd,3.7,2.97,stone)
  b(-59.24,5.17,vest(36.61),.26,2.94,.42,stone)
- wall(-60.56,-60.1,vest(36.46),vest(36.82),3.7,2.93,stone)
+ wall(-60.56,-60.1,vest(36.46),vestibuleEnd,3.7,2.97,stone)
  wall(-60.1,-59.29,vest(36.46),vest(36.56),3.7,.13,stone)
- wall(-60.1,-59.29,vest(36.46),vest(36.56),6.36,.27,stone)
+ wall(-60.1,-59.29,vest(36.46),vestibuleEnd,6.36,.31,stone)
+ wall(-60.1,-59.37,vest(36.56),vestibuleEnd,3.7,2.66,stone)
  for(const x of [-60.1,-59.31])b(x,5.1,vest(36.49),.052,2.57,.068,metal)
  for(const h of [3.85,5.64,6.34])b(-59.7,h,vest(36.49),.82,.056,.068,metal)
  b(-59.7,5.1,vest(36.54),.79,2.51,.025,0xbcd4df)
