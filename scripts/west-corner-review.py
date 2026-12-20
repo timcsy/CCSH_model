@@ -25,5 +25,8 @@ def frames(clip,ts):
 sheet([[(f'{k+1}F / {n}',root/'after'/f'{n}{k}.jpg') for n in ('wc','door','left')] for k in (1,2,3)],'levels.jpg')
 for i,ts in enumerate(([7,8,9,10,11,12],[13,14,15,17,20,23],[24,25,26,27,28,30])):
     sheet([[ref,('Model / FOV 60',root/'reverse'/f's{t}.jpg')] for t,ref in zip(ts,frames('170957',ts))],f'walk{i+1}.jpg')
+if (root/'original'/'s12.jpg').exists():
+    ts=range(7,13)
+    sheet([[ref,('Model / FOV 60',root/'original'/f's{t}.jpg')] for t,ref in zip(ts,frames('170957',ts))],'original.jpg')
 names=['post795','post80','end81','lip82','front83','turn84']
 sheet([[ref,('Model / FOV 60',root/'rise'/f'{n}.jpg')] for n,ref in zip(names,frames('100416',[79.55,80.15,81,82,83,84]))],'up.jpg')

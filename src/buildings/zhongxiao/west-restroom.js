@@ -1,18 +1,25 @@
 // Local west-wing axes. The fire cabinet is on the east face of the
 // service block. The WC starts at its south return, not at the stair screen.
-export const wcCorner={east:-58.90,jamb:-61.34,west:-64.06,z:36.43,screen:39.72,wall:.15}
+// 100416 79–83: first nosing to WC face, 170957 24–27: side passage.
+// The service block, including its riser, moves rigidly on all floors.
+export const wcCorner={east:-61.47,jamb:-63.91,west:-65.30,z:39.575,screen:41.52,wall:.15}
+export const cabinetShift={x:wcCorner.east+58.9,z:wcCorner.z-36.43}
 const {east,jamb,west,z,screen,wall}=wcCorner
 export function wcMove(k,x,v){
  if(k!==2&&k!==3)return null
- if(k===2&&v>=34.64&&v<=z+.35&&x>=west-.28&&x<=east+.46)return 0
- if(k===3&&v>33.48&&x>=west-.28&&x<=-56){
-  if(v<=z+.35)return x>=east+.47&&x<=-57.58?3:0
-  if(v>screen-.35)return 0
+ if(v<=33.48||x<west-.28||x> -56)return null
+ if(k===2&&v<34.64)return null
+ if(v<=z+.35){
+  if(x<east+.49)return 0
+  if(k===2&&x> -58.72)return null
+  return x<=-57.58?k:0
  }
- if(v>z+.35&&v<=screen-.35&&x>=west-.28&&x<=-58.40)
-  return x>=west+.35?k:0
- if(k===3&&v>z+.35&&v<=screen-.35&&x> -58.4&&x<=-56)return x<=-57.56?3:0
- return null
+ if(v<=screen-.35){
+  if(x<west+.35)return 0
+  if(k===2&&x> -58.72)return null
+  return x<=-57.56?k:0
+ }
+ return k===3?0:null
 }
 export function westRestroom(b,k){
  const h=k*3.7,stone=0x9c9990,trim=0xe5e3d9
@@ -27,10 +34,10 @@ export function westRestroom(b,k){
   face(west,sideLeft,0,3.24)
   face(sideRight,left,0,3.24)
   face(sideLeft,sideRight,2.46,3.24)
-  panel(sideLeft,sideRight,34.66,z,0,.012,0xcadddf)
-  panel(sideLeft,sideRight,34.68,34.75,0,2.46,0xa7c8e0)
+  panel(sideLeft,sideRight,z-1.77,z,0,.012,0xcadddf)
+  panel(sideLeft,sideRight,z-1.75,z-1.68,0,2.46,0xa7c8e0)
   for(const x of [sideLeft,sideRight]){
-   panel(x-.03,x+.03,34.75,z-.05,0,2.46,0xabccdd)
+   panel(x-.03,x+.03,z-1.68,z-.05,0,2.46,0xabccdd)
    panel(x-.029,x+.029,z-.05,z+.094,0,2.47,trim)
   }
   panel(sideLeft,sideRight,z-.05,z+.09,2.43,2.49,trim)
@@ -39,14 +46,14 @@ export function westRestroom(b,k){
   for(let i=1;i<=4;i++)face(west,sideLeft-.03,i*.58-.007,i*.58+.007,0x706d66)
   face(right,east,0,3.24)
   face(left,right,2.46,3.24)
-  if(k!==1)panel(east-.16,east,34.54,z-wall/2,0,3.24)
-  panel(west-.14,west,34.54,k===1?39.58:screen,0,3.24)
-  panel(west,east-.16,34.54,34.66,0,3.24)
+  panel(east-.16,east,k===1?34.90:34.54,z-wall/2,0,3.24)
+  if(k!==1)panel(west-.14,west,34.54,screen,0,3.24)
+  panel(west,east-.16,z-1.89,z-1.77,0,3.24)
   // Provisional privacy screen, using the 2F visible finishes as a guide.
-  panel(left,right,34.67,34.74,0,2.48,0xa7c8e0)
-  panel(left,right,34.74,z,0,.011,0xcadddf)
+  panel(left,right,z-1.76,z-1.69,0,2.48,0xa7c8e0)
+  panel(left,right,z-1.69,z,0,.011,0xcadddf)
   for(const x of [left,right]){
-   panel(x-.03,x+.03,34.74,z-.05,0,2.46,0xabccdd)
+   panel(x-.03,x+.03,z-1.69,z-.05,0,2.46,0xabccdd)
    panel(x-.029,x+.029,z-.05,z+.094,0,2.47,trim)
   }
   panel(left,right,z-.05,z+.09,2.43,2.49,trim)
@@ -85,16 +92,16 @@ export function westRestroom(b,k){
    panel(-57.28,-57.13,34.54,screen,0,3.24)
    panel(west,-57.28,screen-.10,screen,0,3.24)
    panel(west,-57.13,34.54,screen,3.24,3.35,trim)
-   panel(east,east+.15,34.97,35.63,.32,1.94,trim)
-   panel(east,east+.11,35.67,36.25,1.46,2.03,0xd4cbb2)
-   panel(east,east+.12,34.70,34.80,0,3.24,0x96372d)
-   for(const d of [35.12,35.43])b(east+.17,h+1.76,d,.05,.13,.13,0xae2829)
+   panel(east,east+.15,z-1.46,z-.80,.32,1.94,trim)
+   panel(east,east+.11,z-.76,z-.18,1.46,2.03,0xd4cbb2)
+   panel(east,east+.12,z-1.73,z-1.63,0,3.24,0x96372d)
+   for(const d of [z-1.31,z-1])b(east+.17,h+1.76,d,.05,.13,.13,0xae2829)
   }
  }
  for(let i=1;i<=5;i++){
   const a=i===5?west:right+.03
   b((a+east)/2,h+i*.58,z+.08,east-a,.014,.01,0x706d66)
  }
- b(-59.35,h+1.11,z+.088,.153,.092,.027,0xafa38a)
- for(const dx of [-.033,.033])b(-59.35+dx,h+1.11,z+.105,.043,.048,.014,trim)
+ b(east-.45,h+1.11,z+.088,.153,.092,.027,0xafa38a)
+ for(const dx of [-.033,.033])b(east-.45+dx,h+1.11,z+.105,.043,.048,.014,trim)
 }

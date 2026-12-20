@@ -695,40 +695,40 @@ for(const z of [37,39,42,43.69,44.55]){
  assert.equal(westMove(2,-57.56,z,-57.52,z),0)
  assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-w/2+57.28)<.001&&y>8&&h>3&&Math.abs(v-z)<d/2))
 }
-for(const z of [36.8,37.5,39.36]){
- for(let x=-58.5;x>=-63.70;x-=.025){
+for(const z of [39.98,40.5,41.14]){
+ for(let x=-58.5;x>=-64.94;x-=.025){
   assert.equal(westMove(2,x+.025,z,x,z),2)
   assert.equal(westY(2,x,z),7.4)
   assert.ok(boxes.some(([u,y,v,w,h,d])=>Math.abs(y+h/2-7.4)<.001&&Math.abs(x-u)<=w/2+.001&&Math.abs(v-z)<d/2))
  }
- assert.equal(westMove(2,-63.70,z,-63.74,z),0)
+ assert.equal(westMove(2,-64.94,z,-64.98,z),0)
 }
 for(const k of [2,3]){
  const y=k*3.7
- for(let x=-58.15;x>=-63.6;x-=.05){
-  assert.equal(westMove(k,x+.05,37.5,x,37.5),k)
-  assert.ok(!returnAt(x,y+1.4,37.5))
-  assert.ok(returnAt(x,y-.04,37.5))
+ for(let x=-58.15;x>=-64.86;x-=.05){
+  assert.equal(westMove(k,x+.05,40.35,x,40.35),k)
+  assert.ok(!returnAt(x,y+1.4,40.35))
+  assert.ok(returnAt(x,y-.04,40.35))
  }
- for(const d of [36.87,37.55,38.81,39.3]){
-  assert.equal(westMove(k,-61.30,d,-61.35,d),k)
-  for(const h of [.12,1.45,2.15])assert.ok(!returnAt(-61.39,y+h,d))
+ for(const d of [39.97,40.15,40.7,41.1]){
+  assert.equal(westMove(k,-63.87,d,-63.92,d),k)
+  for(const h of [.12,1.45,2.15])assert.ok(!returnAt(-63.96,y+h,d))
  }
- assert.equal(westMove(k,-60.7,36.80,-60.7,36.76),0)
- assert.ok(returnAt(-60.7,y+1.47,36.50))
- assert.ok(!returnAt(-60.7,y+.45,36.43))
- assert.ok(returnAt(-59.34,y+1.2,36.43))
- assert.ok(returnAt(-58.96,y+1.2,35.95))
+ assert.equal(westMove(k,-63.27,39.96,-63.27,39.91),0)
+ assert.ok(returnAt(-63.27,y+1.47,39.65))
+ assert.ok(!returnAt(-63.27,y+.45,39.575))
+ assert.ok(returnAt(-61.91,y+1.2,39.575))
+ assert.ok(returnAt(-61.53,y+1.2,38.99))
 }
 // Same door axes and uninterrupted left approach on all three floors.
 for(const k of [1,2,3]){
  const y=k*3.7
- const blades=boxes.filter(([x,h,z,w,t,d,c])=>Math.abs(x+60.705)<.001&&c===0xc96a29&&h>y&&h<y+2)
+ const blades=boxes.filter(([x,h,z,w,t,d,c])=>Math.abs(x+63.275)<.001&&c===0xc96a29&&h>y&&h<y+2)
  assert.equal(blades.length,23)
- assert.ok(returnAt(-60.70,y+1.47,36.50))
- assert.ok(!returnAt(-60.70,y+.45,36.43))
- assert.ok(!returnAt(-61.80,y+1.47,36.43))
- for(const v of [36.95,37.55,38.81,39.3])assert.ok(!returnAt(-61.39,y+1.45,v))
+ assert.ok(returnAt(-63.270,y+1.47,39.65))
+ assert.ok(!returnAt(-63.270,y+.45,39.575))
+ assert.ok(!returnAt(-64.37,y+1.47,39.575))
+ for(const v of [39.97,40.15,40.7,41.1])assert.ok(!returnAt(-63.96,y+1.45,v))
 }
 // 121318 155–164. The handle is behind the return, the tray projects past it.
 const pan=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.036&&c===0xe63138)

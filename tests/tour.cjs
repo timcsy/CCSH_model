@@ -316,11 +316,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
         !solid(x-.1,h,46.72)||!solid(x,h-.1,46.72))errors.push(['narrow grille',col,row])
     }
     // Common fire-cabinet wall and paired WC openings, after all cuts.
-    const wcX=westShift-60.705
+    const wcX=westShift-63.275
     for(const h of [3.7,7.4,11.1]){
-     for(const dx of [0,-1.11])if(solid(wcX+dx,h+.45,36.43))errors.push(['blocked WC reveal',h,dx])
-     if(!solid(wcX-.58,h+1.2,36.43)||!solid(wcX,h+1.47,36.50)||
-        solid(wcX-.68,h+1.25,37.8))errors.push(['WC return or jamb',h])
+     for(const dx of [0,-1.11])if(solid(wcX+dx,h+.45,39.575))errors.push(['blocked WC reveal',h,dx])
+     if(!solid(wcX-.58,h+1.2,39.575)||!solid(wcX,h+1.47,39.65)||
+        solid(wcX-.68,h+1.25,40.25))errors.push(['WC return or jamb',h])
     }
     // 100416 85.55. The old solid backing must not cut off the
     // rail. Keep the stepped cubicle separate from the dark door.
@@ -329,10 +329,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      if(solid(u,4.32,39.93)||!solid(u,3.72,39.93))errors.push(['side recess',u])
     }
     if(!solid(-61.60,4.2,39.74)||!solid(-62.32,4.38,39.995)||
-       !solid(wcX-1.11,3.84,35.62)||solid(wcX-1.11,3.84,36.04)||!solid(wcX-1.11,4.9,35.44))
+       !solid(wcX-1.11,3.84,38.765)||solid(wcX-1.11,3.84,39.185)||!solid(wcX-1.11,4.9,38.585))
      errors.push(['fixture or raised bay'])
-    if(tourMove(1,wcX,36.8,wcX,36.75)!==false||solid(-58.55,4.58,39.75)||
-       solid(-58.55,5.49,39.75))errors.push(['louvre return'])
+    if(tourMove(1,wcX,40.01,wcX,39.96)!==false||solid(-55.98,4.58,36.51)||
+       solid(-55.98,5.49,36.51))errors.push(['louvre return'])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
@@ -813,27 +813,29 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 121318 174–182. Check the assembled scene after the arcade
    // trim, not just the uncut wall in the stair builder.
    for(const y of [4.03,4.83,5.71,6.35]){
-    for(const u of [-56.56,-55.35,-54.28]){
-     if(!solid(u,y,36.43)||tourMove(1,u,36.76,u,36.72)!==false)errors.push(['switch return',u,y])
-     if(solid(u,y,37.12))errors.push(['blocked turn around switch',u,y])
+    for(const u of [-59.13,-57.92,-56.85]){
+     if(!solid(u,y,39.575)||tourMove(1,u,39.99,u,39.95)!==false)errors.push(['switch return',u,y])
+     // The lintel above the sign return starts at 2.50 m clearance.
+     const lintel=u===-56.85&&y>=6.2
+     if(!!solid(u,y,40.265)!==lintel)errors.push(['switch turn clearance',u,y])
     }
-    if(!solid(-54.25,y,36.12)||solid(-53.36,y,36.43))errors.push(['cabinet reveal',y])
+    if(!solid(-56.82,y,39.265)||solid(-53.36,y,39.575))errors.push(['cabinet reveal',y])
    }
-   if(!solid(-54.6226,4.81,36.519))errors.push(['switch plate'])
+   if(!solid(-57.1926,4.81,39.663))errors.push(['switch plate'])
    // Check the finished sill on both sides of the former crop.
    for(let j=0;j<16;j++){
     const u=-54.12+j*.1
     for(const z of [36.374,36.435,36.496])if(!solid(u,3.703,z))errors.push(['short sill',u,z])
     if(!solid(u,3.69,36.31)||!solid(u,3.69,36.55))errors.push(['unsupported sill',u])
    }
-   for(const z of [35.77,36.10])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
-   if(!solid(-54.02,4.71,35.27))errors.push(['missing fire box'])
+   for(const z of [38.915,39.245])if(!solid(-56.713,5.45,z))errors.push(['missing cabinet',z])
+   if(!solid(-56.59,4.71,38.415))errors.push(['missing fire box'])
    for(const [u,v,du,dv] of [[-60.14,40.26,-.05,0],[-59.81,40.00,0,-.05],[-59.81,40.42,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
    // 100416 82–89 s. Both routes share the landing. The old door line
    // and the perpendicular cheek must both be clear after relocation.
-   if(solid(-58,4.7,39.61)||tourMove(1,-58,39.68,-58,39.64)!==1)
+   if(!solid(-58,4.7,39.61)||tourMove(1,-58,39.68,-58,39.64)!==false)
     errors.push(['obsolete landing line'])
    const baySolids=solids.filter(m=>m[12]+m[0]/2>=-60.05&&m[12]-m[0]/2<=-55.35&&
     m[14]+m[10]/2>=40.09&&m[14]-m[10]/2<=40.41&&m[13]+m[5]/2>=3.69&&m[13]-m[5]/2<=5.35)

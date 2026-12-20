@@ -1,4 +1,4 @@
-import {wcCorner,wcMove,westRestroom} from './west-restroom.js'
+import {cabinetShift,wcCorner,wcMove,westRestroom} from './west-restroom.js'
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
 import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
@@ -66,6 +66,7 @@ const leafWidth=.85,curtainX=-56.22+leafWidth
 export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
+ [wcCorner.west-.14,-64.19,7.2,10.72,34.54,bayEnd],
  [wcCorner.west-.14,-57.13,10.93,14.46,34.54,bayEnd],
  [wcCorner.east,-57.28,10.93,14.34,33.48,34.54],
  passageCut(lowerLevel),
@@ -126,7 +127,7 @@ const stairs=[
 const stairAt=z=>stairs[Number(z>axis)]
 const risers=(d,n,pitch=run)=>Math.max(0,Math.min(n,Math.ceil(d/pitch)))
 export function westY(k,x,z){
- if(k===2&&x>=bayFace&&z>=bayStart&&z<=bayEnd)return top
+ if(k===2&&x>=bayFace&&z>=34.64&&z<=bayEnd)return top
  const s=stairAt(z),edge=s.edge
  if(k===1&&x>cabinetX&&Math.abs(z-axis)<1.01)return base
  if(k===1&&x>=-59.75&&z>=34.9&&z<35.2+shift)return base
@@ -699,9 +700,8 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // 121318 174–182, 100416 107–109. Preserve the L-shaped
    // return through the arcade trim, flush with the cabinet reveal.
    const eastEnd=wcCorner.east,pipeEnd=34.90
-   step(eastEnd-.08,h+1.62,(pipeEnd+36.355)/2,.16,3.24,36.355-pipeEnd,stone)
-   step((cabinetFront+eastEnd-.16)/2,h+1.62,pipeEnd+.06,eastEnd-.16-cabinetFront,3.24,.12,stone)
-   for(let i=1;i<=5;i++)step(eastEnd+.005,h+i*.58,35.70,.01,.014,1.60,0x706d66)
+   step((cabinetFront+eastEnd-.16)/2,h+1.62,pipeEnd+.06,cabinetFront-eastEnd+.16,3.24,.12,stone)
+   for(let i=1;i<=5;i++)step(eastEnd+.005,h+i*.58,wcCorner.z-1.2,.01,.014,2.4,0x706d66)
    // The 2F cabinet and electrical doors are placed on the finished
    // face in buildTour, after the west stair cutouts have been applied.
   }else{
@@ -732,11 +732,12 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   if(k===2){
    b(-59.05,h+1.59,31.44,.22,3.18,.87,tile)
    const riser=new Mesh(new CylinderGeometry(.051,.051,3.26,16),new MeshStandardMaterial({color:0xb42430}))
-   riser.position.set(-58.87,h+1.63,34.48)
+   const rx=-58.87+cabinetShift.x,rz=34.48+cabinetShift.z
+   riser.position.set(rx,h+1.63,rz)
    scene.add(riser)
-   tube([-58.87,h+.14,34.48],[-58.87,h+.14,34.272],.017)
-   tube([-58.87,h+.14,34.272],[-58.87,h+.01,34.272],.017)
-   for(const y of [.22,1.19,2.31])b(-58.952,h+y,34.48,.112,.046,.085,steel)
+   tube([rx,h+.14,rz],[rx,h+.14,rz-.208],.017)
+   tube([rx,h+.14,rz-.208],[rx,h+.01,rz-.208],.017)
+   for(const y of [.22,1.19,2.31])b(rx-.082,h+y,rz,.112,.046,.085,steel)
   }
   if(k===2)b(-56.01,h+1.6,31.8,.34,3.2,.46,stone)
 
@@ -1033,10 +1034,11 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // 121318 frames 134–145: perforated right cheek above a solid base.
    // Continue the approach along the well, on both levels.
    // 121318 126–137: the grille turns the corner onto the approach.
-   const bays=6,grilleStart=z0-.12-bays*.28
-   const bayMid=(bayStart+grilleStart)/2,bayLength=grilleStart-bayStart
+   const bays=3,grilleStart=z0-.12-bays*.28
+   const bayMid=(bayStart+bayEnd)/2,bayLength=bayEnd-bayStart
    b(bayFace+.014,top+.043,bayMid,.028,.086,bayLength,0x57544f)
-   b((bayFace-59)/2,top+1.61,grilleStart,-59-bayFace,3.22,.14,stone)
+   slab((bayFace-64.2)/2,top,bayMid,-64.2-bayFace,bayLength,0x65666a)
+   b((bayFace-64.2)/2,top+1.61,bayEnd,-64.2-bayFace,3.22,.14,stone)
    for(let j=0;j<=bays;j++)b(-58.99,top+1.61,grilleStart+.28*j,.14,3.22,.092,stone)
    for(let j=0;j<=11;j++)b(-58.99,top+.04+.28*j,grilleStart+.14*bays,.14,.092,.28*bays,stone)
    b(-58.99,top+1.61,z0-.06,.18,3.22,.16,stone)
@@ -1721,22 +1723,23 @@ function westOffice(box,h,scene){
  for(const y of [1.48,2.58])b(-51.19,y,34.263,.064,.032,.175,0x82847d)
  for(const x of [-51.87,-51.39])b(x,1.26,34.059,.055,.19,.023,0x85857e)
  b(-51.62,1.026,34.059,.277,.241,.023,0xc7d1d5)
+ const fireBox=(x,y,z,...rest)=>b(x+cabinetShift.x,y,z+cabinetShift.z,...rest)
  // Fire panel and return behind the riser, 121318 121–125.
- b(-58.873,1.18,35.275,.137,1.65,1.02,frame)
- b(-58.85,1.76,35.99,.15,.58,.4,0xb8ae96)
- for(const dz of [-.1,.1])b(-58.765,1.76,35.99+dz,.023,.52,.19,frame)
- b(-58.857,1.18,35.275,.17,1.65,.71,frame)
- b(-58.766,1.58,35.275,.022,.018,.71,0x766c61)
- for(const z of [35.12,35.43])bell(-58.75,1.76,z,.082,true)
- b(-58.87,2.12,34.86,.07,.07,.76,red)
- for(const z of [34.934,35.616])b(-58.764,1.123,z,.026,1.49,.017,0x817b70)
- b(-58.746,1.18,35.575,.046,.168,.032,0x52514d)
- b(-58.753,1.38,35.275,.016,.139,.4,red)
- b(-58.753,1.092,35.275,.016,.375,.37,0xd0cec7)
+ fireBox(-58.873,1.18,35.275,.137,1.65,1.02,frame)
+ fireBox(-58.85,1.76,35.99,.15,.58,.4,0xb8ae96)
+ for(const dz of [-.1,.1])fireBox(-58.765,1.76,35.99+dz,.023,.52,.19,frame)
+ fireBox(-58.857,1.18,35.275,.17,1.65,.71,frame)
+ fireBox(-58.766,1.58,35.275,.022,.018,.71,0x766c61)
+ for(const z of [35.12,35.43])bell(-58.75+cabinetShift.x,1.76,z+cabinetShift.z,.082,true)
+ fireBox(-58.87,2.12,34.86,.07,.07,.76,red)
+ for(const z of [34.934,35.616])fireBox(-58.764,1.123,z,.026,1.49,.017,0x817b70)
+ fireBox(-58.746,1.18,35.575,.046,.168,.032,0x52514d)
+ fireBox(-58.753,1.38,35.275,.016,.139,.4,red)
+ fireBox(-58.753,1.092,35.275,.016,.375,.37,0xd0cec7)
  for(const z of [35.17,35.35])for(let i=0;i<4;i++)
-  b(-58.741,1.205-i*.069,z,.012,.023,.125,0x585653)
- for(const y of [.26,1.19,2.31])b(-58.87,y,34.48,.137,.054,.14,0x676460)
- b(-58.87,.66,34.48,.105,.22,.105,frame)
+  fireBox(-58.741,1.205-i*.069,z,.012,.023,.125,0x585653)
+ for(const y of [.26,1.19,2.31])fireBox(-58.87,y,34.48,.137,.054,.14,0x676460)
+ fireBox(-58.87,.66,34.48,.105,.22,.105,frame)
  const cylinder=new Mesh(new CylinderGeometry(.083,.093,.56,18),tank.material)
  cylinder.position.set(-57.48,h+.32,35.51)
  scene.add(cylinder)

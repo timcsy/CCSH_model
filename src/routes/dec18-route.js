@@ -1,3 +1,4 @@
+import {cabinetShift,wcCorner} from '../buildings/zhongxiao/west-restroom.js'
 import {rampServices} from '../buildings/parking/ramp-services.js'
 import {westTransom} from '../buildings/zhongxiao/west-transom.js'
 import {westTray} from '../buildings/zhongxiao/west-tray.js'
@@ -41,7 +42,7 @@ const grillePitch=(45.49-topNosing)/15
 const pierDepth=.5375,vestibuleEnd=topNosing-pierDepth
 // 100416 79–89 and 170957 23–27. Leave the stair and its
 // handrail pier fixed. Dimension the facing wall from the last nose.
-const landingDepth=1.9775
+const landingDepth=topNosing-(wcCorner.z+wcCorner.wall/2)
 const vest=z=>topNosing-landingDepth+(z-35.39)
 const opening=vest(35.39)
 // 170957 24.6–26.5. The edge of the sign cheek must leave the
@@ -345,8 +346,8 @@ export function tourHeight(k,x,z){
 }
 export function tourMove(k,x,z,u,v){
  // Keep clear of the switch wall, then turn through the opening.
- if(k===1&&inside(u,v,-59.34,-53.94,35.68,36.77))return false
- if(k===1&&inside(u,v,-59.01,-54.18,36.78,40.04))return 1
+ if(k===1&&inside(u,v,-60.56,-56.28,35.68,opening+.32))return false
+ if(k===1&&inside(u,v,-56.27,-54.18,36.78,40.04))return 1
  if(k>=2&&galleryBlocked(u,v))return false
  const {foot,top,exit,z:axis}=siweiStair
  if(k===0||k===1){
@@ -1044,7 +1045,7 @@ export function buildTour(b,scene){
  b(rear+.86,3.725,n+.15,.077,.04,.077,metal)
  b(rear+.04,4.38,n+.15,.07,.33,.12,metal)
  b(rear+.98,5.84,wcZ,.64,.033,.14,0xfffef6)
- wall(-60.56,-59.18,vest(35.28),vest(35.39),3.7,2.93,stone)
+ // westRestroom owns the side opening. A second wall here sealed it on 2F.
  for(const z of [vest(35.74),vest(36.11)])b(-59.91,6.29,z,1.18,.054,.038,metal)
  for(let i=0;i<8;i++)b(-60.42+.15*i,6.285,vest(35.925),.022,.028,.4,metal)
  for(let i=0;i<3;i++)b(-59.91,6.335,vest(35.83)+i*.06,1.18,.038,.036,0x383638)
@@ -1163,6 +1164,10 @@ export function buildTour(b,scene){
  line(-56.54,5.866,vest(35.45),-56.34,6.28,vest(35.77),.015,grey)
  // 170957 8–10 s and 140600 frame 255. From the gallery the
  // riser is the end of the reveal, beyond both service boxes.
+ function fireServices(box,segment){
+ const {x:dx,z:dz}=cabinetShift
+ const b=(x,y,z,...rest)=>box(x+dx,y,z+dz,...rest)
+ const line=(x,y,z,u,h,v,...rest)=>segment(x+dx,y,z+dz,u+dx,h,v+dz,...rest)
  const riserZ=34.93,fireZ=35.27
  for(const z of [35.77,36.10]){
   b(-54.151,5.45,z,.057,.722,.319,0xd4cbb2)
@@ -1170,7 +1175,7 @@ export function buildTour(b,scene){
   b(-54.12,5.727,z,.009,.047,.12,white)
  }
  const riser=new Mesh(new CylinderGeometry(.065,.065,3.24,14),new MeshStandardMaterial({color:0x96372d}))
- riser.position.set(-54.095,5.32,riserZ)
+ riser.position.set(-54.095+dx,5.32,riserZ+dz)
  scene.add(riser)
  for(const h of [4.05,5.18,6.3])b(-54.095,h,riserZ,.145,.044,.145,0x653b32)
  for(let j=0;j<3;j++){
@@ -1184,6 +1189,8 @@ export function buildTour(b,scene){
  b(-53.96,4.58,fireZ+.18,.029,.166,.022,grey)
  for(const dz of [-.125,.125])b(-53.953,5.235,fireZ+dz,.049,.082,.082,0xec3031)
  b(-54.10,3.845,fireZ,.06,.29,.064,metal)
+ }
+ fireServices(b,line)
  // Restore the cropped tile after all opening cuts. The old outer
  // strip ended at x=-53.02, leaving only 47 cm of the threshold.
  slab(-54.18,-53.02,35.68,36.43,3.7,0x65666a,.04)
