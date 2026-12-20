@@ -5,8 +5,9 @@
 export const galleryFace=-58.9
 // 121318, frames 120–127: roughly eight courses from the riser to the
 // end of the cabinet wall. Preserve the stair and stacked door datums.
-export const approachShift=2.70
+import {approachLength} from '../../core/west-survey.js'
 export const wcCorner={east:-61.47,jamb:-63.91,west:-65.30,z:39.575,screen:41.52,wall:.15}
+export const approachShift=wcCorner.z+wcCorner.wall/2-approachLength-34.48
 export const cabinetShift={x:wcCorner.east+58.9,z:wcCorner.z-36.43}
 const {east:sharedEast,jamb,west,z,screen,wall}=wcCorner
 export function wcMove(k,x,v){

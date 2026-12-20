@@ -1,3 +1,4 @@
+import {westSurvey} from '../core/west-survey.js'
 import {IcosahedronGeometry} from 'three'
 // Local layout fitted to 170957 01:51–02:04, 100416 00:20–40 and
 // 162848 01:10–28. Tile pitch and walking speed are estimates.
@@ -8,9 +9,9 @@ const west=wall-pier/2, east=-49.28
 // measurement uses its downhill face. Keep the red bay independent.
 // 162848 01:26–29 and 100416 00:14.45–16.5. The door face is
 // inside the shutter. The road and footpath have independent crests.
-const portal=-69.3, drain=portal+14.25, door=portal+.43
+const portal=-69.3, drain=portal+westSurvey.drainRun, door=portal+.43
 const mirror=door+4.37,walkStart=portal+2.57
-const rampPier=portal+7.40-pier/2, padStart=door+3.29
+const rampPier=portal+7.40-pier/2, padStart=portal+westSurvey.apron
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
@@ -22,7 +23,7 @@ export const westBay={groundCut:edge-.07,pathCrest,mirrorBase,padStart,walkStart
 // The planter returns to the level red terrace, independently of the
 // lower kerb. Retain that datum when the neighbouring paving is graded.
 export const terraceParts=new WeakSet()
-export const streetDrop=1.85
+export const streetDrop=3.1-westSurvey.landingRise
 export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(pathCrest-x)/(pathCrest-walkStart)))
 // The extension of the landing meets the path in two planar triangles.
 export function turningGrade(x,z){

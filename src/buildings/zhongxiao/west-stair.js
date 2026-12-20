@@ -1586,8 +1586,8 @@ function westOffice(box,h,parent){
   b(axis,1.56,31.78,.61,3.12,.62,0x9c9990)
   b(axis,.088,31.78,.67,.176,.68,0x817b72)
   for(const y of [.56,1.28,2,2.72])b(axis,y,31.78,.615,.012,.625,0x726d66)
-  b(axis,2.89,33.12,.45,.43,2.96,0xaca79e)
-  b(axis,.006,33.2,.48,.012,2.3,0xbdbab0)
+  b(axis,2.89,33.12+approachShift/2,.45,.43,2.96+approachShift,0xaca79e)
+  b(axis,.006,33.2+approachShift/2,.48,.012,2.3+approachShift,0xbdbab0)
  }
  for(const [a,end,n] of [[-55.81,first-.305,2],[first+.305,jamb-.305,3]]){
   const x=(a+end)/2,w=end-a

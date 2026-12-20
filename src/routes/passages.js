@@ -4,7 +4,8 @@ import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
 import {subtractBoxes,openings,eastDeck} from '../routes/east-route.js'
 import {entranceGeometry,ramps,portalX} from '../buildings/parking/vehicle-entry.js'
-import {approachCut,linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
+import {westSurvey} from '../core/west-survey.js'
+import {courtCheek,matDeck,approachCut,linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
 import {eastWash,washCut,doorCut} from '../buildings/zhongxiao/east-wash.js'
 import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
 import {hallCollision} from '../buildings/zhongxiao/hall-collision.js'
@@ -25,10 +26,9 @@ export function buildPassages({westShift,upperSteps,batches,cube,finish,scene,bo
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[approachCut,linkCut,recessCut,arcadeCut])
  westLink(box,grade)
  block(westStart.line,westStart.postZ,.51,.51)
- block(westStart.edge,29.69,.51,.51)
- block((westStart.edge-48.23)/2,30,westStart.edge+48.65,.22)
- for(const z of [17.99,15.87])block(-48.35,z,1.48,2.05)
- block(-48.2,20.23,1.46,2.03)
+ block(westSurvey.padX,29.69,.51,.51)
+ block(...courtCheek)
+ block(...matDeck)
  trackRamp(box)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut,doorCut])
  eastWash(box)
