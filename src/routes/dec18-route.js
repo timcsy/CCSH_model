@@ -121,6 +121,9 @@ export const cuts=[
  // 170957 00:12–28. Open the descending well below the high return.
  [-59.36,-54.1,3.38,6.61,35.68,38.61],
  [-61.39,-59.17,3.68,6.63,vest(34.68),vestibuleEnd],
+ // 100416 84.85–88.65. Two distinct reveals behind the door frames.
+ [-62.54,-60.54,3.55,5.95,vest(35.29),vest(36.46)],
+ [-60.52,-59.20,3.70,5.95,vest(33.85),vest(34.69)],
  [-60.56,-56.15,3.39,6.63,vest(35.23),vestibuleEnd],
  [-59.18,-56.8,4.26,5.13,40.49,40.76],
  [-59.36,-54.27,3.38,3.7,38.61,43.52],
@@ -1048,14 +1051,15 @@ export function buildTour(b,scene){
  // Opposite door is partly open with a dark louvred panel.
  wall(-60.56,-60.47,vest(35.36),vest(36.46),5.83,.8,stone)
  wall(-60.56,-60.47,vest(36.23),vest(36.46),3.7,2.13,stone)
- b(-60.48,4.755,vest(36.014),.057,2.11,.45,0x354455)
- for(let i=0;i<19;i++)b(-60.444,4.19+i*.061,vest(36.03),.028,.054,.275,0x684533)
+ const leafEdge=opening+.49,leafEnd=vest(36.23)
+ b(-60.48,4.775,(leafEdge+leafEnd)/2,.057,2.07,leafEnd-leafEdge,0x445368)
+ for(let i=0;i<19;i++)b(-60.444,4.19+i*.061,leafEdge+.215,.028,.054,.22,0x684533)
  for(const y of [4.23,4.9,5.57,6.24])b(-60.467,y,vest(36.345),.008,.011,.202,grey)
  b(-60.451,4.875,vest(36.356),.025,.083,.128,0xd4b984)
  b(-60.445,6.161,vest(35.5),.06,.101,.082,0xad3430)
- for(let i=0;i<8;i++)b(-61.306,4.75,vest(35.44)+.12*i,.009,2.08,.005,0xcbe2f2)
- for(let i=1;i<18;i++)b(-61.306,3.7+.12*i,vest(35.89),.007,.005,1.04,0xcbe2f2)
- b(-60.437,4.67,vest(35.837),.042,.237,.035,metal)
+ // Recessed pull and both ends of its handle.
+ b(-60.437,4.67,leafEdge+.032,.032,.31,.022,metal)
+ for(const h of [4.53,4.81])b(-60.454,h,leafEdge+.032,.036,.022,.022,metal)
  b(-60.454,5.45,vest(36.348),.029,.196,.196,0x345783)
  const access=new Mesh(new TorusGeometry(.049,.008,6,20),new MeshStandardMaterial({color:white}))
  access.rotation.y=Math.PI/2
@@ -1064,20 +1068,61 @@ export function buildTour(b,scene){
  b(-60.429,5.48,vest(36.365),.016,.082,.016,white)
  b(-60.429,5.45,vest(36.335),.016,.015,.07,white)
  b(-60.429,5.516,vest(36.365),.018,.024,.024,white)
- // Light blue tiled reveals and a raised edge at the side opening.
- wall(-61.36,-61.31,vest(35.36),vest(36.46),3.7,2.17,0xadd6e6)
- slab(-61.36,-60.54,vest(35.36),vest(36.46),5.95,white,.12)
- slab(-61.36,-60.54,vest(35.36),vest(36.46),3.7,0xbad8e5)
- for(const z of [vest(35.36),vest(36.43)])b(-60.93,4.79,z,.82,2.18,.06,0x93b9cb)
+ // Doorway-only sightlines. 170957 24.95 and 100416 85.55:
+ // a pan, cistern and folded rail behind the partly open dark leaf.
+ const rear=-62.46,n=opening-.06,s=opening+1.07,ceramic=0xf2f1e2
+ wall(rear-.05,rear,n,s,3.7,2.17,blueTile)
+ slab(rear,-60.54,n,s,5.95,white,.08)
+ slab(rear,-60.54,n,s,3.726,0xbad8e5)
+ for(const d of [n,s])b((rear-60.54)/2,4.79,d,-60.54-rear,2.18,.06,0x93b9cb)
+ for(let i=1;i<14;i++){
+  const d=n+.08*i
+  b(rear+.003,4.76,d,.006,2.12,.004,recessGrout)
+  b((rear-60.54)/2,3.727,d,-60.54-rear,.002,.004,recessGrout)
+ }
+ for(let i=1;i<24;i++){
+  b(rear+.003,3.7+.08*i,(n+s)/2,.006,.004,s-n,recessGrout)
+  b(rear+.08*i,3.727,(n+s)/2,.004,.002,s-n,recessGrout)
+ }
+ const wcZ=opening+.345
+ b(rear+.14,4.34,wcZ,.23,.46,.37,ceramic)
+ b(rear+.14,4.58,wcZ,.25,.036,.39,white)
+ b(rear+.31,3.83,wcZ,.34,.25,.23,ceramic)
+ const pan=new Mesh(new CylinderGeometry(.19,.115,.22,24),new MeshStandardMaterial({color:ceramic}))
+ pan.scale.x=1.32
+ pan.position.set(rear+.45,4.005,wcZ)
+ scene.add(pan)
+ const seatRing=new Mesh(new TorusGeometry(.168,.025,8,28),pan.material)
+ seatRing.rotation.x=-Math.PI/2
+ seatRing.scale.x=1.32
+ seatRing.position.set(rear+.45,4.125,wcZ)
+ scene.add(seatRing)
+ for(const h of [4.29,4.46])line(rear+.05,h,n+.15,rear+.86,h,n+.15,.034,metal)
+ b(rear+.86,4.09,n+.15,.034,.76,.034,metal)
+ b(rear+.86,3.725,n+.15,.077,.04,.077,metal)
+ b(rear+.04,4.38,n+.15,.07,.33,.12,metal)
+ b(rear+.98,5.84,wcZ,.64,.033,.14,0xfffef6)
  wall(-60.56,-59.18,vest(35.28),vest(35.39),5.87,.76,stone)
  for(const [l,r] of [[-60.56,sideLeft],[sideRight,-59.18]])wall(l,r,vest(35.28),vest(35.39),3.7,2.17,stone)
  for(const x of [sideLeft,sideRight])b(x,4.79,vest(35.39),.048,2.18,.1,metal)
- slab(sideLeft,sideRight,vest(34.7),vest(35.39),5.99,white,.12)
- slab(sideLeft,sideRight,vest(34.7),vest(35.39),3.74,0xbcdbe0)
- wall(sideLeft,sideRight,vest(34.7),vest(34.76),3.74,2.13,0x87afc5)
- for(const x of [sideLeft,sideRight])b(x,4.79,vest(35.02),.05,2.18,.58,0xc2d4da)
- for(let i=1;i<10;i++)b(sideLeft+.085*i,4.79,vest(34.764),.005,2.12,.007,0xabcad6)
- for(let j=1;j<25;j++)b(sideMid,3.74+j*.085,vest(34.764),.84,.005,.007,0xabcad6)
+ // The adjacent silver frame looks across a raised tile plinth.
+ const bayBack=opening-1.48,bayWest=-60.49,bayMid=(bayWest+sideRight)/2,bayWidth=sideRight-bayWest
+ slab(bayWest,sideRight,bayBack,opening,5.99,white,.12)
+ slab(bayWest,sideRight,bayBack,opening,3.74,0xbcdbe0)
+ wall(bayWest,sideRight,bayBack,bayBack+.06,3.74,2.13,blueTile)
+ wall(sideLeft-.025,sideLeft+.025,opening-.17,opening-.04,3.74,2.13,blueTile)
+ for(const x of [bayWest,sideRight])wall(x-.025,x+.025,bayBack,opening-.04,3.74,2.13,blueTile)
+ slab(bayWest+.03,sideRight-.03,bayBack,opening-.68,3.865,0xa7bfc8,.125)
+ for(let j=1;j<9;j++)b(bayMid,3.741,opening-j*.077,bayWidth-.05,.002,.004,recessGrout)
+ for(let i=1;i<15;i++)b(bayWest+.085*i,3.741,opening-.34,.004,.002,.68,recessGrout)
+ for(const x of [bayWest+.064,sideLeft+.064,sideRight-.064]){
+  b(x,4.85,opening-.98,.055,1.97,.068,0x709aaf)
+  b(x,3.89,opening-.98,.073,.05,.08,metal)
+ }
+ b(bayWest+.265,4.945,opening-.98,.35,1.7,.043,0xc4d5de)
+ b(sideMid,4.945,opening-.98,.66,1.7,.043,0xd7dce1)
+ b(bayMid,5.82,opening-.98,bayWidth-.06,.046,.055,metal)
+ b(sideRight-.155,4.8,opening-.944,.045,.045,.042,0x444950)
  for(const z of [vest(35.74),vest(36.11)])b(-59.91,6.29,z,1.18,.054,.038,metal)
  for(let i=0;i<8;i++)b(-60.42+.15*i,6.285,vest(35.925),.022,.028,.4,metal)
  for(let i=0;i<3;i++)b(-59.91,6.335,vest(35.83)+i*.06,1.18,.038,.036,0x383638)

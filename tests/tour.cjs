@@ -317,6 +317,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      for(const x of [-59.31,-59.65,-58.92,-58.51])if(solid(x,y,39.61))errors.push(['blocked paired reveal',x,y])
      for(const x of [-59.20,-59.10])if(!solid(x,y,39.61))errors.push(['missing jamb',x,y])
     }
+    // 100416 85.55. The old solid backing must not cut off the
+    // rail. Keep the stepped cubicle separate from the dark door.
+    for(let i=0;i<=22;i++){
+     const u=-60.58-.05*i
+     if(solid(u,4.32,39.93)||!solid(u,3.72,39.93))errors.push(['side recess',u])
+    }
+    if(!solid(-61.60,4.2,39.74)||!solid(-62.32,4.38,39.995)||
+       !solid(-59.68,3.84,38.84)||solid(-59.68,3.84,39.24)||!solid(-59.68,4.9,38.67))
+     errors.push(['fixture or raised bay'])
     // The 23 angled blades are excluded from the axis-aligned solid set.
     const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
      Math.abs(m[12]+58.55)<.001&&Math.abs(m[14]-39.74)<.001&&Math.abs(m[6]+.026)<.0001)
