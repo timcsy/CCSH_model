@@ -1226,19 +1226,18 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // 121318 160–162: share the joint height across the short return.
    const course=.59,lightY=base+course*1.35
    for(let j=1;j<=5;j++)b(returnFace-.004,base+j*course,(wallStart+wallEnd)/2,.01,.009,wallEnd-wallStart,0x79766e)
-   // Approximately three illuminated widths from corner to first sign,
-   // then 5.7 widths between centres. Frame 163 shows a further
-   // eight widths from the arrow centre to the end of the wall.
-   const lightWidth=(wallEnd-front)/16.7,arrowZ=front+8.7*lightWidth
-   for(const d of [front+3*lightWidth,arrowZ]){
-    b(-57.31,lightY,d,.06,.20,lightWidth+.036,0x55574e)
-    const panel=new Mesh(new BoxGeometry(.016,.16,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
+   // 121318 160–162 and 173,176. Interim distances from the doorway;
+   // the lower flight and its ramp must not rescale the fixtures.
+   const lightWidth=.39,arrowZ=front+3.14
+   for(const d of [front+1.10,arrowZ]){
+    b(-57.31,lightY,d,.06,.16,lightWidth+.036,0x55574e)
+    const panel=new Mesh(new BoxGeometry(.016,.132,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
     panel.position.set(-57.348,lightY,d)
     scene.add(panel)
     if(d===arrowZ){
      b(-57.363,lightY,d-.05,.014,.02,.15,0x379673)
      for(const sign of [-1,1])for(let j=0;j<4;j++)
-      b(-57.363,lightY+sign*j*.009,d-.12+j*.012,.014,.015,.018,0x379673)
+      b(-57.363,lightY+sign*j*.011,d-.12+j*.012,.014,.015,.018,0x379673)
     }else for(let j=0;j<4;j++)
      b(-57.363,lightY,d+(j-1.5)*lightWidth/4,.014,.064,.044,0x527366)
    }

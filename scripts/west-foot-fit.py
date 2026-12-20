@@ -10,10 +10,10 @@ obs=[
  [(144,105),(540,218),(501,218),(185,255),(224,257),(557,322),59,128,42],
  [(197,183),(611,293),(568,293),(220,363),(259,365),(632,430),56,207,122],
 ]
-def residual(p,f,prior=True):
+def residual(p,f,prior=True,*,arrow_from_end=None):
  depth,end,w,h,spacing=p[:5]
  # z south, height, x east from foot of flight
- lamp=end-8*w
+ lamp=end-(8*w if arrow_from_end is None else arrow_from_end)
  obj=np.array([[lamp,h,depth-.076],[end,0,depth],[end-.36,0,depth],
                [.03,.92,0],[.195,.92,0],[1.86,.88,0],
                [lamp-w/2,h,depth-.076],[lamp+w/2,h,depth-.076],
