@@ -47,3 +47,9 @@ if __name__=='__main__':
  for f in [350,425,500,575]:
   errors=[solve(f,[1.848,2.3775,offset,.948])[1] for offset in [.526,.24,.156]]
   print(f,np.round(errors,2))
+ # 397: compare both stair-to-door vectors. Offsets describe relative
+ # geometry, not the translation of any particular real-world wall.
+ print('397: aligned doors versus 391: isolated lower door. RMS in source pixels')
+ for f in [350,425,500,575]:
+  print(f, np.round([solve(f,[1.848,d,x,w])[1] for d,x,w in
+    [(41.6275-36.505,2.727,.95),(1.9775,.156,.948)]],2))

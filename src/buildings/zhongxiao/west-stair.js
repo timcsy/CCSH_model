@@ -1,3 +1,4 @@
+import {wcCorner,wcMove,westRestroom} from './west-restroom.js'
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
 import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
@@ -52,8 +53,8 @@ const narrowPitch=.20,screenRight=-57.70,screenLeft=screenRight+3*narrowPitch,ja
 // 121318 frame 214, 140600 frame 258. The front return is about
 // half the double doorway. Use both ends of the finished partition to place the lights.
 const wallStart=36.48,returnFace=-57.28
-// Provisional service recess before the perforated return (121318 122–131).
-const bayStart=35.44,bayEnd=37.52+shift-2-.12-6*.28,bayFace=-59.55
+// Restroom landing from the cabinet wall to the stair screen.
+const bayStart=wcCorner.z,bayEnd=wcCorner.screen,bayFace=wcCorner.west
 // 121318 160–163: the tool corner lies roughly 2 m south of
 // the stair spine. 100416 99–104 s: the three-column strip sits
 // beyond the jamb, under its own lintel. Only 2F steps out.
@@ -65,6 +66,8 @@ const leafWidth=.85,curtainX=-56.22+leafWidth
 export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
+ [wcCorner.west-.14,-57.13,10.93,14.46,34.54,bayEnd],
+ [wcCorner.east,-57.28,10.93,14.34,33.48,34.54],
  passageCut(lowerLevel),
  [jambFace,-55.8,base-.21,10.72,39.8+shift,39.82+shift+pocketDepth],
  // 100416 02:54. The transom and glazed leaves share a single interior.
@@ -148,6 +151,8 @@ export function westY(k,x,z){
 // Use the floor only at the throat of each flight. Both runs and the
 // intermediate landing share a continuous height field inside the stairwell.
 export function westMove(k,x,z,u,v){
+ const corner=wcMove(k,u,v)
+ if(corner!==null)return corner
  if(k===1){
   if(u> -56.60&&u< -55.90&&v>lowerStart-.20&&v<31.06)return 0
   if(u<=westTread+.37&&u>cabinetX-.4&&v>lowerStart-.2&&v<cheekFront+.23)return 0
@@ -182,7 +187,7 @@ export function westMove(k,x,z,u,v){
  }
  if((k!==1&&k!==2)||u> -56)return null
  const s=stairAt(v),edge=s.edge,offset=(v-s.center)*s.side
- if(k===2&&v>bayStart+.27&&v<bayEnd-.27&&u>bayFace+.27&&u<=-58.72)return 2
+
  if(u>edge){
   if(x<=edge&&!(s.court&&k===1))k=offset>0?2:1
   if(k===2&&!s.court&&v>=s.center+1.34){
@@ -347,6 +352,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
 
  }
  whitePassage(b,lowerLevel,scene)
+ for(const k of [1,2,3])westRestroom(k===1?step:b,k)
  for(const k of [1,2]){
   const h=k*base
   // Cross lobby, terminating the long west-facing classroom gallery.
@@ -692,18 +698,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(cabinetX-.14,h+cabinetHeight/2,(31.32+cheekFront)/2,.36,cabinetHeight,cheekFront-31.32,stone)
    // 121318 174–182, 100416 107–109. Preserve the L-shaped
    // return through the arcade trim, flush with the cabinet reveal.
-   const westEnd=-61.34,eastEnd=-58.90,span=eastEnd-westEnd
-   const faceX=(westEnd+eastEnd)/2
-   step(faceX,h+1.62,36.43,span,3.24,.15,stone)
-   const pipeEnd=34.90
+   const eastEnd=wcCorner.east,pipeEnd=34.90
    step(eastEnd-.08,h+1.62,(pipeEnd+36.355)/2,.16,3.24,36.355-pipeEnd,stone)
    step((cabinetFront+eastEnd-.16)/2,h+1.62,pipeEnd+.06,eastEnd-.16-cabinetFront,3.24,.12,stone)
-   for(let i=1;i<=5;i++){
-    step(faceX,h+i*.58,36.51,span,.014,.01,0x706d66)
-    step(eastEnd+.005,h+i*.58,35.70,.01,.014,1.60,0x706d66)
-   }
-   step(-59.35,h+1.11,36.518,.153,.092,.027,0xafa38a)
-   for(const dx of [-.033,.033])step(-59.35+dx,h+1.11,36.535,.043,.048,.014,0xe4d6b9)
+   for(let i=1;i<=5;i++)step(eastEnd+.005,h+i*.58,35.70,.01,.014,1.60,0x706d66)
    // The 2F cabinet and electrical doors are placed on the finished
    // face in buildTour, after the west stair cutouts have been applied.
   }else{
@@ -732,7 +730,6 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
   // 2F has its own tiled reveal behind the return and one round
   // riser at the service wall. Only 3F retains the older bay line.
   if(k===2){
-   b(-59.05,h+1.59,34.97,.22,3.18,.93,stone)
    b(-59.05,h+1.59,31.44,.22,3.18,.87,tile)
    const riser=new Mesh(new CylinderGeometry(.051,.051,3.26,16),new MeshStandardMaterial({color:0xb42430}))
    riser.position.set(-58.87,h+1.63,34.48)
@@ -1039,8 +1036,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    const bays=6,grilleStart=z0-.12-bays*.28
    const bayMid=(bayStart+grilleStart)/2,bayLength=grilleStart-bayStart
    b(bayFace+.014,top+.043,bayMid,.028,.086,bayLength,0x57544f)
-   b(bayFace-.07,top+1.61,bayMid,.14,3.22,bayLength,stone)
-   for(const d of [bayStart,grilleStart])b((bayFace-59)/2,top+1.61,d,-59-bayFace,3.22,.14,stone)
+   b((bayFace-59)/2,top+1.61,grilleStart,-59-bayFace,3.22,.14,stone)
    for(let j=0;j<=bays;j++)b(-58.99,top+1.61,grilleStart+.28*j,.14,3.22,.092,stone)
    for(let j=0;j<=11;j++)b(-58.99,top+.04+.28*j,grilleStart+.14*bays,.14,.092,.28*bays,stone)
    b(-58.99,top+1.61,z0-.06,.18,3.22,.16,stone)
