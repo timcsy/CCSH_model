@@ -955,7 +955,10 @@ export function buildTour(b,scene){
  for(const j of [-1,1])b(-59.12,3.75+j*.035,44.48-j*.074,.013,.07,.036,0x272237)
  // 100416 01:14–21. The orange swinging louvre occupies the middle
  // of the opening. A frosted transom and a blue tiled reveal flank it.
- const louvreX=-58.18,left=louvreX-.474,right=louvreX+.474
+ // 100416 84.47–85. The two frames share a short stone pier.
+ // Preserve both clear widths and move the reveals with their doors.
+ const louvreX=-58.55,left=louvreX-.474,right=louvreX+.474
+ const sideRight=left-.21,sideLeft=sideRight-.85,sideMid=(sideLeft+sideRight)/2
  wall(-59.18,left,vest(35.28),vest(35.39),3.7,2.96,stone)
  wall(right,corner,vest(35.28),vest(35.39),3.7,2.96,stone)
  wall(left,right,vest(35.28),vest(35.39),6.36,.3,stone)
@@ -991,12 +994,21 @@ export function buildTour(b,scene){
  for(const y of [5.62,5.71,6.32])b(louvreX,y,vest(35.43),.94,.05,.085,white)
  b(louvreX,6.015,vest(35.401),.89,.56,.028,0x95b5c2)
  for(const x of [left+.055,right-.055])b(x,5.035,vest(35.477),.054,1.05,.082,0x96451e)
- for(let i=0;i<14;i++){
-  const [slat]=b(louvreX,4.617+i*.064,vest(35.48),.8,.058,.042,0xc96a29)
-  slat.elements[6]=-.027
+ // 100416 82.55 s. The visible pitch is about 17 pixels across
+ // a 350 pixel clear span. Tilt thin blades and expose their lower lips.
+ const slatPitch=(5.49-4.58-.049)/23
+ for(let i=0;i<23;i++){
+  const y=4.6045+(i+.5)*slatPitch
+  const [slat]=b(louvreX,y,vest(35.48),.79,slatPitch,.009,0xc96a29)
+  slat.elements[6]=-.026
+  slat.elements[9]=.006
+  b(louvreX,y-slatPitch/2+.001,vest(35.495),.79,.005,.006,0x76391c)
+ }
+ for(const y of [4.632,5.435]){
+  b(left+.033,y,vest(35.519),.017,.114,.021,0xbe9256)
+  for(const sign of [-1,1])b(left+.033,y+sign*.055,vest(35.519),.02,.006,.023,0x694122)
  }
  for(const h of [4.58,5.49])b(louvreX,h,vest(35.49),.86,.049,.064,0xab5325)
- for(const h of [4.73,5.35])b(left+.028,h,vest(35.53),.061,.084,.031,metal)
  for(const h of [4.26,4.91,5.56,6.21])b((right+corner)/2,h,vest(35.393),corner-right,.009,.005,grey)
  b(right+.164,5.53,vest(35.407),.212,.157,.028,0x637881)
  b(right+.164,5.53,vest(35.424),.16,.094,.008,white)
@@ -1055,14 +1067,14 @@ export function buildTour(b,scene){
  slab(-61.36,-60.54,vest(35.36),vest(36.46),3.7,0xbad8e5)
  for(const z of [vest(35.36),vest(36.43)])b(-60.93,4.79,z,.82,2.18,.06,0x93b9cb)
  wall(-60.56,-59.18,vest(35.28),vest(35.39),5.87,.76,stone)
- for(const [l,r] of [[-60.56,-60.31],[-59.46,-59.18]])wall(l,r,vest(35.28),vest(35.39),3.7,2.17,stone)
- for(const x of [-60.31,-59.46])b(x,4.79,vest(35.39),.048,2.18,.1,metal)
- slab(-60.31,-59.46,vest(34.7),vest(35.39),5.99,white,.12)
- slab(-60.31,-59.46,vest(34.7),vest(35.39),3.74,0xbcdbe0)
- wall(-60.31,-59.46,vest(34.7),vest(34.76),3.74,2.13,0x87afc5)
- for(const x of [-60.31,-59.46])b(x,4.79,vest(35.02),.05,2.18,.58,0xc2d4da)
- for(let i=1;i<10;i++)b(-60.31+.085*i,4.79,vest(34.764),.005,2.12,.007,0xabcad6)
- for(let j=1;j<25;j++)b(-59.885,3.74+j*.085,vest(34.764),.84,.005,.007,0xabcad6)
+ for(const [l,r] of [[-60.56,sideLeft],[sideRight,-59.18]])wall(l,r,vest(35.28),vest(35.39),3.7,2.17,stone)
+ for(const x of [sideLeft,sideRight])b(x,4.79,vest(35.39),.048,2.18,.1,metal)
+ slab(sideLeft,sideRight,vest(34.7),vest(35.39),5.99,white,.12)
+ slab(sideLeft,sideRight,vest(34.7),vest(35.39),3.74,0xbcdbe0)
+ wall(sideLeft,sideRight,vest(34.7),vest(34.76),3.74,2.13,0x87afc5)
+ for(const x of [sideLeft,sideRight])b(x,4.79,vest(35.02),.05,2.18,.58,0xc2d4da)
+ for(let i=1;i<10;i++)b(sideLeft+.085*i,4.79,vest(34.764),.005,2.12,.007,0xabcad6)
+ for(let j=1;j<25;j++)b(sideMid,3.74+j*.085,vest(34.764),.84,.005,.007,0xabcad6)
  for(const z of [vest(35.74),vest(36.11)])b(-59.91,6.29,z,1.18,.054,.038,metal)
  for(let i=0;i<8;i++)b(-60.42+.15*i,6.285,vest(35.925),.022,.028,.4,metal)
  for(let i=0;i<3;i++)b(-59.91,6.335,vest(35.83)+i*.06,1.18,.038,.036,0x383638)

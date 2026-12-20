@@ -312,11 +312,16 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      if([46.67,46.72,46.77].some(z=>solid(x,h,z))||
         !solid(x-.1,h,46.72)||!solid(x,h-.1,46.72))errors.push(['narrow grille',col,row])
     }
-    // The 14 angled blades are excluded from the axis-aligned solid set.
+    // 84.47–85 s. Open reveals either side of one narrow pier.
+    for(const y of [4.05,4.31]){
+     for(const x of [-59.31,-59.65,-58.92,-58.51])if(solid(x,y,39.21))errors.push(['blocked paired reveal',x,y])
+     for(const x of [-59.20,-59.10])if(!solid(x,y,39.21))errors.push(['missing jamb',x,y])
+    }
+    // The 23 angled blades are excluded from the axis-aligned solid set.
     const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-     Math.abs(m[12]+58.18)<.001&&Math.abs(m[14]-39.34)<.001&&Math.abs(m[6]+.027)<.001)
-    if(tourMove(1,-58,39.61,-58,39.56)!==false||blades.length!==14||
-       !solid(-58,4.58,39.35)||!solid(-58,5.49,39.35))errors.push(['louvre return',blades.length])
+     Math.abs(m[12]+58.55)<.001&&Math.abs(m[14]-39.34)<.001&&Math.abs(m[6]+.026)<.0001)
+    if(tourMove(1,-58,39.61,-58,39.56)!==false||blades.length!==23||
+       !solid(-58.55,4.58,39.35)||!solid(-58.55,5.49,39.35))errors.push(['louvre return',blades.length])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])

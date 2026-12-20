@@ -40,3 +40,10 @@ if __name__=='__main__':
   p,e=solve(f)
   fixed=[solve(f,[2.23,41.6275-z,.526,.948])[1] for z in (38.31,39.25)]
   print(f,p[:4].round(2),np.round([e,*fixed],2))
+ # Compare door centres behind the rebuilt flight. The visible width
+ # ends at the inner face of the 130 mm plinth. Keep opening depth,
+ # threshold and frame width fixed across the three alternatives.
+ print("source focal px | RMS px at left reveal 0.526, 0.240, 0.156 m")
+ for f in [350,425,500,575]:
+  errors=[solve(f,[1.848,2.3775,offset,.948])[1] for offset in [.526,.24,.156]]
+  print(f,np.round(errors,2))
