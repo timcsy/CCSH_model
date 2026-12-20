@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--jamb-walk": (373, [(f"hall{n}",n) for n in (173,176,179,180,181,183,186,191)]),
     "--wood-turn": (372, list(zip(("wideTimber","acrossTimber","edgeTimber","towardTimber","nearTimber","topTimber"), range(10,21,2)))),
     "--landing-fit": (371, [('farCab',236),('nearCab',239),('postCab',241),('wallRight',112.50),('noticeWall',253),('endWall',254),('woodWall',255)]),
     "--cheek-walk": (370, [('farCab',236),('postCab',241),('wallLeft',112.16),('wallRight',112.50),('noticeWall',253),('endWall',254),('woodWall',255)]),
@@ -23,11 +24,12 @@ sets = {
 }
 version,frames = sets[sys.argv[1] if len(sys.argv)>1 else "--wall-turn"]
 dest = Path(f"references/west{version}")
-sheet = Image.new('RGB',(1440,300*len(frames)),'#12232d')
+columns = 2 if version==373 else 3
+sheet = Image.new('RGB',(480*columns,300*len(frames)),'#12232d')
 draw = ImageDraw.Draw(sheet)
 for i,(name,t) in enumerate(frames):
     still = dest / (name+'.png')
-    if version in (364,365,366,367,368,369,372) or (version in (370,371) and t>=230) or name in ('lookBack','back'):
+    if version in (364,365,366,367,368,369,372,373) or (version in (370,371) and t>=230) or name in ('lookBack','back'):
         clip = '140832' if version==372 else '140600' if version in (367,368,369,370,371) and t>=230 else '121318'
         source = next(Path('references/buildings/20261217').glob(f'*{clip}*.mp4'))
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']
@@ -40,7 +42,7 @@ for i,(name,t) in enumerate(frames):
         args = ['-ss',str(t),'-i',str(source)]
         caption = f'{clip}  {t}s'
     subprocess.run(['ffmpeg','-loglevel','error','-y',*args,'-frames:v','1',str(still)],check=True)
-    for j,(label,path) in enumerate([(caption,still),(str(version-1),dest/'before'/f'{name}.jpg'),(str(version),dest/'after'/f'{name}.jpg')]):
+    for j,(label,path) in enumerate([(caption,still),(str(version-1),dest/'before'/f'{name}.jpg'),(str(version),dest/'after'/f'{name}.jpg')][:columns]):
         draw.text((j*480+7,i*300+7),label,fill='white')
         frame = Image.open(path)
         frame.thumbnail((480,270))

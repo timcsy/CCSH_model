@@ -837,12 +837,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  routes.push([1,[[-50.14,33.26],[-50.14,38.86],[-50.14,33.26],[-52.61,33.26],[-52.61,30.43]]])
  routes.push([1,yellowTurn],[1,[...yellowTurn].reverse()])
+ // 140600 #257–262. Circle the south face of the pier before
+ // returning from the open office leaf. The line at z=35.1 clips it.
+ const officeTurn=[[-53.36,44.02],[-53.36,35.43],[-50.14,35.43],[-50.14,36.87],
+  [-50.14,35.43],[-53.36,35.43],[-53.36,44.02]]
+ routes.push([1,officeTurn])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
-  if(i===7)assert.equal(t.max,0)
+  if(i===7||i===logs.length-1)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
