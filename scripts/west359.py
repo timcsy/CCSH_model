@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--both-landings": (393, [("entry125",125),("approach130",130),("approach133",133),("post167",167),("post173",173),("post176",176)]),
     "--side-bay": (392, [("side8485",84.85),("open8555",85.55),("header86",86),("floor8865",88.65),("cross2495",24.95),("cross2563",25.63)]),
     "--depth-walk": (391, [("post795",79.55),("post80",80.15),("end81",81),("lip82",82),("front83",83),("turn84",84),("pair8447",84.47),("cross24",24.6),("cross26",26.5),("cross27",27.5)]),
     "--jamb-pair": (390, [("post795",79.55),("post80",80.15),("lip82",82),("front83",83),("turn84",84),("pair8447",84.47),("side8485",84.85),("open85",85),("header86",86),("floor8865",88.65)]),
@@ -48,7 +49,7 @@ sheet = Image.new('RGB',(480*columns,300*len(frames)),'#12232d')
 draw = ImageDraw.Draw(sheet)
 for i,(name,t) in enumerate(frames):
     still = dest / (name+'.png')
-    if version==385 or version in (364,365,366,367,368,369,372,373,374,375,377,378) or (version==379 and sys.argv[1]=="--foot-walk") or (version in (370,371) and t>=230) or name in ('lookBack','back'):
+    if version in (385,393) or version in (364,365,366,367,368,369,372,373,374,375,377,378) or (version==379 and sys.argv[1]=="--foot-walk") or (version in (370,371) and t>=230) or name in ('lookBack','back'):
         clip = '140832' if version in (372,375) or (version==374 and name.startswith('t')) else '140600' if version in (367,368,369,370,371) and t>=230 else '121318'
         source = next(Path('references/buildings/20261217').glob(f'*{clip}*.mp4'))
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']

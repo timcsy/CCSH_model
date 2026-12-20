@@ -224,7 +224,7 @@ rect(1,-60.15,-58.82,vest(35.72),vest(36.18),landingY)
 
 // 100416 01:48–51. One level surface, stone inside and dark tile
 // through the full width between the equipment return and the jamb.
-flat(1,-56.18,-54.18,35.88,38.61,landingY,stone,[-56.18,-54.18,36.2,38.29])
+flat(1,-56.61,-54.18,35.88,38.61,landingY,stone,[-56.18,-54.18,36.2,38.29])
 flat(1,-54.18,-53.02,36.43,38.61,landingY,stone,[-54.18,-53.02,36.2,38.29])
 
 // 02:14. Turn before the stone post. Stay behind the existing purple rail.

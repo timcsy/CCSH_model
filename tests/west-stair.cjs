@@ -284,7 +284,7 @@ assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
 assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.275)<.001&&z>46.62&&Math.abs(w-1.15)<.001&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
-const wallJoints=boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+57.284)<.001&&d>8&&h===.009)
+const wallJoints=boxes.filter(([x,y,z,w,h,d])=>y<7.4&&Math.abs(x+57.284)<.001&&d>8&&h===.009)
 assert.equal(wallJoints.length,5)
 for(const [i,joint] of wallJoints.entries()){
  const pitch=(joint[1]-3.7)/(i+1)
@@ -677,6 +677,20 @@ assert.equal(westMove(2,-58.21,43.69,-58.25,43.69),0)
 assert.equal(westMove(2,-58.16,43.69,-58.20,43.69),2)
 assert.equal(westMove(2,-58.8,42.52,-58.85,42.52),2)
 
+// 121318 125–135. The shared wall line must also bound movement.
+for(const z of [37,39,42,43.69,44.55]){
+ assert.equal(westMove(2,-57.65,z,-57.60,z),2)
+ assert.equal(westMove(2,-57.56,z,-57.52,z),0)
+ assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-w/2+57.28)<.001&&y>8&&h>3&&Math.abs(v-z)<d/2))
+}
+for(const z of [36.7,37.5,39.36]){
+ for(let x=-58.5;x>=-59.26;x-=.025){
+  assert.equal(westMove(2,x+.025,z,x,z),2)
+  assert.equal(westY(2,x,z),7.4)
+  assert.ok(boxes.some(([u,y,v,w,h,d])=>Math.abs(y+h/2-7.4)<.001&&Math.abs(x-u)<=w/2+.001&&Math.abs(v-z)<d/2))
+ }
+ assert.equal(westMove(2,-59.26,z,-59.30,z),0)
+}
 // 121318 155–164. The handle is behind the return, the tray projects past it.
 const pan=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.036&&c===0xe63138)
 const handle=boxes.find(([x,y,z,w,h,d,c])=>x===-56.53&&h===.91&&c===0xe63138)

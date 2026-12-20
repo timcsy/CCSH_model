@@ -279,6 +279,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
    // Check real treads after cutting the street arcade and the 1F well.
    if(points[0][0]===-53.36&&points.at(-1)[1]===42.52){
+    for(const z of [36.82,37.44,38.55])for(const x of [-56.59,-56.38,-56.20]){
+     if(!solid(x,3.69,z)||solid(x,3.80,z))errors.push(['2F landing seam',x,z])
+    }
     for(const [level,z] of [[1,30],[2,28],[1,28]])for(let j=0;j<13;j++){
      const local=-59.58-(j+.5)*.24,u=local+westShift
      const y=westY(level,local,z)

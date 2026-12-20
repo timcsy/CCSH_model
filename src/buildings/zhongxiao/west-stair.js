@@ -52,6 +52,8 @@ const narrowPitch=.20,screenRight=-57.70,screenLeft=screenRight+3*narrowPitch,ja
 // 121318 frame 214, 140600 frame 258. The front return is about
 // half the double doorway. Use both ends of the finished partition to place the lights.
 const wallStart=36.48,returnFace=-57.28
+// Provisional service recess before the perforated return (121318 122–131).
+const bayStart=35.44,bayEnd=37.52+shift-2-.12-6*.28,bayFace=-59.55
 // 121318 160–163: the tool corner lies roughly 2 m south of
 // the stair spine. 100416 99–104 s: the three-column strip sits
 // beyond the jamb, under its own lintel. Only 2F steps out.
@@ -121,6 +123,7 @@ const stairs=[
 const stairAt=z=>stairs[Number(z>axis)]
 const risers=(d,n,pitch=run)=>Math.max(0,Math.min(n,Math.ceil(d/pitch)))
 export function westY(k,x,z){
+ if(k===2&&x>=bayFace&&z>=bayStart&&z<=bayEnd)return top
  const s=stairAt(z),edge=s.edge
  if(k===1&&x>cabinetX&&Math.abs(z-axis)<1.01)return base
  if(k===1&&x>=-59.75&&z>=34.9&&z<35.2+shift)return base
@@ -179,6 +182,7 @@ export function westMove(k,x,z,u,v){
  }
  if((k!==1&&k!==2)||u> -56)return null
  const s=stairAt(v),edge=s.edge,offset=(v-s.center)*s.side
+ if(k===2&&v>bayStart+.27&&v<bayEnd-.27&&u>bayFace+.27&&u<=-58.72)return 2
  if(u>edge){
   if(x<=edge&&!(s.court&&k===1))k=offset>0?2:1
   if(k===1&&!s.court&&v>=s.center+1.66){
@@ -189,7 +193,7 @@ export function westMove(k,x,z,u,v){
   if(u>=-56.25)return k===2?(v>32.56&&v<33.5?k:0):Math.abs(v-axis)<.43?k:0
   if(k===2&&u<upperGrip+.23&&v>=29.1&&v<=32.58)return 0
   if(k===2&&u< -58.4&&v>32.22&&v<33.05)return 0
-  if(k===2&&v>=36.1&&(u> -57.81||v>38.86+shift||u< -58.22&&Math.abs(v-37.69-shift)<.47))return 0
+  if(k===2&&v>=36.1&&(u>returnFace-.27||v>38.86+shift||u< -58.22&&Math.abs(v-37.69-shift)<.47))return 0
   if(k===2&&u< -58.44&&v>34.22&&v<35.88)return 0
   if(Math.abs(v-axis)<.89)return u> -58.59?k:0
   if((s.court?offset:-offset)>1.66)return 0
@@ -1018,10 +1022,14 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // 121318 frames 134–145: perforated right cheek above a solid base.
    // Continue the approach along the well, on both levels.
    // 121318 126–137: the grille turns the corner onto the approach.
-   const grilleStart=z0-.96
-   b(-58.99,top+1.61,(35.42+grilleStart)/2,.14,3.22,grilleStart-35.42,stone)
-   for(let j=0;j<=3;j++)b(-58.99,top+1.61,grilleStart+.28*j,.14,3.22,.092,stone)
-   for(let j=0;j<=11;j++)b(-58.99,top+.04+.28*j,grilleStart+.42,.14,.092,.84,stone)
+   const bays=6,grilleStart=z0-.12-bays*.28
+   const bayMid=(bayStart+grilleStart)/2,bayLength=grilleStart-bayStart
+   b(bayFace+.014,top+.043,bayMid,.028,.086,bayLength,0x57544f)
+   slab((bayFace-59)/2,top,bayMid,-59-bayFace,bayLength,0x65666a)
+   b(bayFace-.07,top+1.61,bayMid,.14,3.22,bayLength,stone)
+   for(const d of [bayStart,grilleStart])b((bayFace-59)/2,top+1.61,d,-59-bayFace,3.22,.14,stone)
+   for(let j=0;j<=bays;j++)b(-58.99,top+1.61,grilleStart+.28*j,.14,3.22,.092,stone)
+   for(let j=0;j<=11;j++)b(-58.99,top+.04+.28*j,grilleStart+.14*bays,.14,.092,.28*bays,stone)
    b(-58.99,top+1.61,z0-.06,.18,3.22,.16,stone)
    slab(-59.55,base,35.52+shift/2,1.1,shift,stone)
    b(-63.08,5.25,z0,2.24,3.1,.16,wall)
@@ -1389,15 +1397,18 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(-64.02,7.2,face+.04,.28,7,.20,stone)
    b(-59.94,8.945,face+.04,.28,3.51,.20,stone)
    // 121318 125–137: narrow lit strip, equipment beside the turn.
-   b(-57.49,top+1.65,37.77+shift/2,.14,3.3,3.48+shift,stone)
-   // Close the gap behind the extinguisher at the change of wall line.
+   // 121318 120–135. Carry the lower landing face up to the
+   // third floor. Keep the extinguisher reveal at the approach.
+   const end=z+1.99,start=36.04
+   b(returnFace+.07,top+1.65,(start+end)/2,.14,3.3,end-start,stone)
    b(-57.36,top+1.61,35.94,.4,3.22,.2,stone)
    b(-57.29,top+1.61,35.8,.26,3.22,.1,stone)
-   for(let j=1;j<7;j++)b(-57.563,top+j*.46,37.77+shift/2,.009,.009,3.48+shift,0x696355)
-   for(const z of [36.55,37.47]){
-    b(-57.58,top+.99,z,.039,.17,.32,0xddd9c8)
-    for(const d of [-.075,0,.075])b(-57.604,top+.99,z+d,.012,.081,.041,0x565453)
+   for(let j=1;j<6;j++)b(returnFace-.003,top+j*.59,(start+end)/2,.009,.009,end-start,0x696355)
+   for(const d of [36.55,37.47]){
+    b(returnFace-.02,top+.99,d,.039,.17,.32,0xddd9c8)
+    for(const dz of [-.075,0,.075])b(returnFace-.044,top+.99,d+dz,.012,.081,.041,0x565453)
    }
+   b(returnFace-.01,top+.043,(start+end)/2,.02,.086,end-start,0x57544f)
    b(-58.71,top+1.65,39.42+shift,.8,3.3,.19,stone)
    // 121318 125–138: face the approach, leaving the first tread clear.
    const cabinetZ=z+.17
@@ -1415,8 +1426,6 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    tube([-59,top+.88,z-1.86],[-58.79,top+.88,z-1.86])
    tube([-58.79,top+.88,z-1.86],[-58.79,top+.88,z-1.96])
    tube([-58.79,top+.88,z-1.96],[-58.86,top+.88,z-1.96])
-   b(-57.57,top+.043,z-1.36,.02,.086,6.46,0x57544f)
-   b(-58.906,top+.043,36.56,.028,.086,2.23,0x57544f)
    b(-58.57,top+.32,39.15+shift,.19,.64,.19,0xb32921)
    b(-58.57,top+.69,39.15+shift,.16,.1,.08,0x323333)
   }
