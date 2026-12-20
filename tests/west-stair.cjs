@@ -275,6 +275,12 @@ assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
 assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.275)<.001&&z>46.62&&Math.abs(w-1.15)<.001&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
+const wallJoints=boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+57.284)<.001&&d>8&&h===.009)
+assert.equal(wallJoints.length,5)
+for(const [i,joint] of wallJoints.entries()){
+ const pitch=(joint[1]-3.7)/(i+1)
+ for(const light of lights)assert.ok(Math.abs((light[1]-3.7)/pitch-1.35)<.01)
+}
 const faceWidth=lights[0][5]-.036
 assert.ok(Math.abs((lights[0][2]-36.66)/faceWidth-3)<.01)
 assert.ok(Math.abs((lights[1][2]-lights[0][2])/faceWidth-5.7)<.01)

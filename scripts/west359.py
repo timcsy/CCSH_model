@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--wall-profile": (381, [("square",98.16),("corner98",98.4),("pan98",98.94),("return99",99.2),("control",98.4)]),
     "--grille-bay": (380, [("near",98.4),("pivot",99.2),("panel",103.8)]),
     "--pocket": (379, [("near",98.4),("pivot",99.2),("panel",103.8)]),
     "--foot-walk": (379, [(f"post{n}",n) for n in (160,161,162,163,167)]+[("hall173",173),("hall176",176)]),

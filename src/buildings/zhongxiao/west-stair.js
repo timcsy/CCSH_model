@@ -1172,27 +1172,30 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // first 18 cm belong to the transverse wall beside the door.
    const front=wallStart+.18,wallZ=(front+wallEnd)/2
    b(returnFace+.08,base+1.735,wallZ,.16,3.47,wallEnd-front,stone)
-   for(let j=1;j<7;j++)b(returnFace-.004,base+j*.47,(wallStart+wallEnd)/2,.01,.009,wallEnd-wallStart,0x79766e)
+   // 100416 98.16 s: light centre is 1.35 courses above the landing.
+   // 121318 160–162: share the joint height across the short return.
+   const course=.59,lightY=base+course*1.35
+   for(let j=1;j<=5;j++)b(returnFace-.004,base+j*course,(wallStart+wallEnd)/2,.01,.009,wallEnd-wallStart,0x79766e)
    // Approximately three illuminated widths from corner to first sign,
    // then 5.7 widths between centres. Frame 163 shows a further
    // eight widths from the arrow centre to the end of the wall.
    const lightWidth=(wallEnd-front)/16.7,arrowZ=front+8.7*lightWidth
    for(const d of [front+3*lightWidth,arrowZ]){
-    b(-57.31,base+.73,d,.06,.20,lightWidth+.036,0x55574e)
+    b(-57.31,lightY,d,.06,.20,lightWidth+.036,0x55574e)
     const panel=new Mesh(new BoxGeometry(.016,.16,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
-    panel.position.set(-57.348,base+.73,d)
+    panel.position.set(-57.348,lightY,d)
     scene.add(panel)
     if(d===arrowZ){
-     b(-57.363,base+.73,d-.05,.014,.02,.15,0x379673)
+     b(-57.363,lightY,d-.05,.014,.02,.15,0x379673)
      for(const sign of [-1,1])for(let j=0;j<4;j++)
-      b(-57.363,base+.73+sign*j*.009,d-.12+j*.012,.014,.015,.018,0x379673)
+      b(-57.363,lightY+sign*j*.009,d-.12+j*.012,.014,.015,.018,0x379673)
     }else for(let j=0;j<4;j++)
-     b(-57.363,base+.73,d+(j-1.5)*lightWidth/4,.014,.064,.044,0x527366)
+     b(-57.363,lightY,d+(j-1.5)*lightWidth/4,.014,.064,.044,0x527366)
    }
    // 121318 155–161. The pan handle disappears behind the return.
    // Keep the unseen back closed. The narrow pier stands beside the grille.
    b(-56.46,base+1.735,wallEnd-.54,1.32,3.47,.16,stone)
-   for(let j=1;j<8;j++)b(-57.201,base+j*.47,recessZ+.004,.158,.009,.008,0x79766e)
+   for(let j=1;j<=5;j++)b(-57.201,base+j*course,recessZ+.004,.158,.009,.008,0x79766e)
    b(-56.08,base+1.735,z+1.83+pocketDepth,.32,3.47,.37,stone)
    b(-56.08,base+.043,z+1.83+pocketDepth,.344,.086,.392,0x898579)
    b(-55.812,base+1.735,recessZ+.335,.02,3.47,1.47,0x39332f)
@@ -1214,9 +1217,9 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    for(const h of [2.63,2.68])tube([returnFace-.044,base+h,front],[returnFace-.044,base+h,wallEnd],.017)
    for(let i=0;i<8;i++)step(returnFace-.039,base+2.655,front+.25+i*1.1,.078,.12,.024,steel)
    const unitZ=wallEnd-1.20
-   step(returnFace-.037,base+1.93,unitZ,.074,.205,.16,0x706e67)
-   step(returnFace-.08,base+1.94,unitZ,.03,.18,.146,0xd3cfc1)
-   step(returnFace-.098,base+1.88,unitZ,.009,.034,.096,0x426786)
+   step(returnFace-.037,base+3*course+.12,unitZ,.074,.205,.16,0x706e67)
+   step(returnFace-.08,base+3*course+.13,unitZ,.03,.18,.146,0xd3cfc1)
+   step(returnFace-.098,base+3*course+.07,unitZ,.009,.034,.096,0x426786)
    // Horizontal joint in the terrazzo, continuous up the return.
    step(-58.09,base+.001,arrowZ,1.62,.002,.008,0x766f64)
    // Solid jamb at the end of the perforated wall. Switch faces the stair.
