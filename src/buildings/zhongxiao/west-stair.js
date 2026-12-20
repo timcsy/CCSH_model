@@ -18,6 +18,11 @@ const pierSouth=35.04,pierNorth=34.14,cabinetX=-59.42
 // gallery stay on the existing bay. See west-cabinet-fit.py.
 const lowerStart=30.4,run=.285,lowerCount=4,lowerEnd=lowerStart+lowerCount*run
 const cheekFront=lowerEnd+.085,cabinetEnd=34.27
+// The 2F west cheek and taller tiled return have different edges
+// in 121318 frames 179–183. Keep the 3F flight independent.
+const westCheek=-58.73,westTread=westCheek+.09,eastTread=-56.29
+const treadCenter=(westTread+eastTread)/2,treadWidth=eastTread-westTread
+const jambEdge=westTread-.32
 const cabinetWidth=cabinetEnd-cheekFront,cabinetZ=(cheekFront+cabinetEnd)/2
 const bayPitch=(cabinetWidth-.024)/3
 const cabinetFront=cabinetX+.04,cabinetStop=cabinetFront+.25
@@ -111,7 +116,7 @@ export function westY(k,x,z){
   const count=thresholdCount(k)
   const start=k===1?lowerStart:31
   if(k===1&&z<31.06&&x> -56.2)return s.low
-  if(k===1&&s.court&&x< -58.62&&z<lowerEnd)return s.low
+  if(k===1&&s.court&&x<westCheek-.09&&z<lowerEnd)return s.low
   if(s.court&&z<start+count*run)return (k===1?s.low:s.landing)+risers(z-start,count)*thresholdRise
   return k*base
  }
@@ -130,7 +135,7 @@ export function westY(k,x,z){
 export function westMove(k,x,z,u,v){
  if(k===1){
   if(u> -56.60&&u< -55.90&&v>lowerStart-.20&&v<31.06)return 0
-  if(u<=-58.07&&u>cabinetX-.4&&v>lowerStart-.2&&v<cheekFront+.23)return 0
+  if(u<=westTread+.37&&u>cabinetX-.4&&v>lowerStart-.2&&v<cheekFront+.23)return 0
   if(Math.abs(u-pierX)<pierWidth/2+.23&&v>pierNorth-.23&&v<pierSouth+.24)return 0
   if(u<=-58.4&&v>=cheekFront+.23&&v<34.64)return u>cabinetStop?1:0
   if(u< -58.43&&u> -60.1&&v>=34.64&&v<35.73)return 0
@@ -455,8 +460,8 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    step(boardX,h+.001,timberFront,boardWidth,.002,.029,0xa9a59a)
    // The upper tread continues in pale stone to the tiled lobby.
    const paleStart=lowerEnd-run
-   b(-57.365,h+.0015,(paleStart+timberFront)/2,2.15,.003,timberFront-paleStart,0xc9bda5)
-   b(-57.365,h+.003,timberFront-.012,2.15,.002,.019,0x645848)
+   b(treadCenter,h+.0015,(paleStart+timberFront)/2,treadWidth,.003,timberFront-paleStart,0xc9bda5)
+   b(treadCenter,h+.003,timberFront-.012,treadWidth,.002,.019,0x645848)
    // One continuous guard between the timber threshold and the pier.
    // The two metal bars across the lower passage remain visible behind it.
    const left=-54.51,right=-53.01,railZ=32.22
@@ -470,10 +475,10 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    // ends on the high stone cheek, beside a tiled pier and downpipe.
    const end=lowerEnd
    const cheekX=-56.2
-   b(-58.81,h-.105,lowerStart+.57,.38,.21,1.14,stone)
+   b((westCheek-.09-59)/2,h-.105,(lowerStart+end)/2,westCheek-.09+59,.21,end-lowerStart,stone)
    // 140600 240–244. Both cheeks follow the descent before a flat
    // end at the gallery. The purple rail wraps the right end only.
-   for(const x of [cheekX,-58.53]){
+   for(const x of [cheekX,westCheek]){
     // 140600 241–244. The visible cheek has a single continuous
     // terrazzo face, with a flat head at the timber threshold.
     const knee=end-.155,span=knee-lowerStart,depth=base+1.24-lowerLevel
@@ -517,10 +522,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    for(const x of [-56.16,-55.86])b(x,base+.76,end+.125,.026,.672,.034,0x59497b)
    for(const y of [.43,.65,.87,1.09])b(-56.01,base+y,end+.125,.325,.028,.034,0x59497b)
    // Lintel below the next short flight and tiled west reveal.
-   b(-57.53,base+2.65,31.19,2.79,.68,.36,stone)
-   b(-58.74,base+1.18,31.16,.41,3.54,.32,tile)
-   for(let j=0;j<5;j++)b(-58.919+j*.09,base+1.75,31.323,.006,1.36,.009,0x918877)
-   for(let j=0;j<6;j++)b(-58.735,base+1.13+j*.236,31.324,.4,.008,.01,0x918877)
+   b((jambEdge-56.135)/2,base+2.65,31.19,-56.135-jambEdge,.68,.36,stone)
    // 140600 242–246. The offset clears the top of the tiled pier.
    const pipeX=-56.007
    tube([pipeX,base,31.2],[pipeX,base+2.57,31.2],.051)
@@ -530,14 +532,11 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
     tube([pipeX,base+y-.023,31.2],[pipeX,base+y+.023,31.2],.06)
     b(pipeX,base+y,31.15,.077,.04,.066,0x595a58)
    }
-   // The tiled face continues beside the descending rail to the
-   // landing. The sign is on the short level section, below the bend.
-   b(-58.496,base+1.18,31.116,.093,3.54,.232,tile)
-   for(let j=1;j<14;j++)b(-58.447,lowerLevel+j*.247,31.116,.008,.008,.232,0x968b78)
-   b(-58.427,h+.546,end-.23,.026,.252,.37,0xeae5d9)
+   // Notice on the side of the short level end.
+   b(westTread+.013,h+.546,end-.23,.026,.252,.37,0xeae5d9)
    for(const d of [end-.32,end-.14]){
-    b(-58.411,h+.579,d,.009,.086,.051,0xb34257)
-    b(-58.411,h+.476,d,.009,.022,.108,0xb34257)
+    b(westTread+.029,h+.579,d,.009,.086,.051,0xb34257)
+    b(westTread+.029,h+.476,d,.009,.022,.108,0xb34257)
    }
    for(const x of [-55.815,-55.49]){
     b(x,base+.078,31.3,.23,.156,.22,0xb36f51)
@@ -637,7 +636,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    const canopy=new Mesh(new BoxGeometry(3.22,.02,2.81),archMat)
    canopy.position.set(archStart-1.61,h+3.06,33.275)
    scene.add(canopy)
-   const returnLength=-58.62-cabinetFront
+   const returnLength=westCheek-.09-cabinetFront
    const returnCenter=cabinetFront+returnLength/2
    const cheekDepth=.24
    b(returnCenter,h+.62,cheekFront-cheekDepth/2,returnLength,1.24,cheekDepth,0xc4c2ba)
@@ -645,10 +644,11 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    b(returnCenter,h+1.235,cheekFront-.118,returnLength,.012,.238,tile)
    // 140600 frames 253–254. The tiled reveal stands behind the
    // cheek, not on its cap. Keep the cabinet end closed below it.
-   const backingWidth=-58.945-(cabinetX-.32),backingX=-58.945-backingWidth/2
-   b(backingX,h+1.57,31.24,backingWidth,3.14,.16,tile)
+   const backingWidth=jambEdge-(cabinetX-.32),backingX=jambEdge-backingWidth/2
+   b(backingX,h+1.57,31.16,backingWidth,3.14,.32,tile)
+   for(let j=0;j<30;j++)b(jambEdge+.003,h+.104*j,31.16,.006,.005,.32,0x918877)
    for(let j=0;j<30;j++)b(backingX,h+.104*j,31.323,backingWidth,.005,.006,0x918877)
-   for(let j=1;j<4;j++)b(-58.945-j*backingWidth/4,h+1.57,31.323,.005,3.14,.006,0x918877)
+   for(let j=1;j<4;j++)b(jambEdge-j*backingWidth/4,h+1.57,31.323,.005,3.14,.006,0x918877)
    b(cabinetX-.14,h+cabinetHeight/2,(31.32+cheekFront)/2,.36,cabinetHeight,cheekFront-31.32,stone)
    // 121318 174–182, 100416 107–109. Preserve the L-shaped
    // return through the arcade trim, flush with the cabinet reveal.
@@ -866,7 +866,7 @@ export function westStair(b,scene,stoneMap=null,step=b,timberEast=-53.9){
    }
    for(const level of [low,landing]){
     const shortCount=level===low?lowerCount:upperCount
-    const cx=level===low?-57.365:-57.4,width=level===low?2.15:3.2
+    const cx=level===low?treadCenter:-57.4,width=level===low?treadWidth:3.2
     for(let i=0;i<shortCount;i++){
      const y=level+(i+1)*thresholdRise,d=(level===low?lowerStart:31)+run*(i+.5)
      const trim=level===landing&&i===0?.02:0

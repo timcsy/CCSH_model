@@ -353,7 +353,7 @@ for(const z of [28,30]){
  }
  assert.ok(Math.abs(westY(1,-59.64,z)-y)>.16)
 }
-assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),0)
+assert.equal(westMove(1,-58.25,31.5,-58.29,31.5),0)
 // 100416 02:42. Reach the mat, keep clear of the jambs and chair.
 assert.equal(westMove(1,-55.81,19.31,-55.86,19.31),1)
 for(const z of [17.53,18.02,20.47,21.12])assert.equal(westMove(1,-55.73,z,-55.78,z),0)
@@ -371,6 +371,12 @@ for(const z of [22.34,22.96,26.88]){
  assert.equal(westMove(1,-55.29,z,-55.23,z),1)
 }
 assert.equal(westMove(1,-54.64,27.45,-54.59,27.45),0)
+// 140832 23–31. Keep the turn beside the projecting corner pier.
+for(const z of [26.5,26.9,27.25]){
+ assert.equal(westMove(1,-55.35,z,-55.41,z),0)
+ assert.equal(westMove(1,-55.35,z,-55.30,z),1)
+}
+assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),1)
 // 100416 02:33. Continuous fabric inside the two reveals, above the floor.
 assert.equal(covers.length,1)
 const cover=covers[0]
@@ -555,11 +561,11 @@ for(const z of [34.44,34.65,35.32,36.35]){
 }
 assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.408)<.001&&Math.abs(d-.858667)<.001&&z-d/2>=31.625&&z+d/2<=34.27&&h===.177).length,27)
 // 140600 242. Paired high ends, west notice and clear lintel.
-for(const x0 of [-58.53,-56.2]){
+for(const x0 of [-58.73,-56.2]){
  assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>31.4&&z<31.55&&h===1.24))
 }
-assert.ok(boxes.some(([x,y,z,w,h])=>x===-57.53&&z===31.19&&y-h/2>=3.7+2.3))
-assert.ok(boxes.some(([x,y,z])=>x===-58.427&&Math.abs(z-31.31)<.001))
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+57.5475)<1e-6&&z===31.19&&y-h/2>=3.7+2.3))
+assert.ok(boxes.some(([x,y,z])=>Math.abs(x+58.627)<1e-6&&Math.abs(z-31.31)<.001))
 
 assert.equal(cheeks.length,2)
 for(const mesh of cheeks){
@@ -650,9 +656,9 @@ for(const [y,z,hit] of [[5.105,44.725,false],[5.105,44.83,true],[5,44.725,true]]
 
 // 140832 13–23. A continuous upper pane, two separate notices, and
 // a floor transition that stays flush along the timber strip.
-const upperPane=boxes.find(([x,y,z,w,t,d,c])=>x===-57.39&&c===0x627583)
+const upperPane=boxes.find(([x,y,z,w,t,d,c])=>Math.abs(x+56.99)<1e-6&&c===0x627583)
 assert.ok(upperPane&&upperPane[4]>1.25)
-const notices=[0x564b82,0x57564c].map(color=>boxes.find(([x,y,z,w,t,d,c])=>c===color&&z<27.04&&y<6&&x< -58))
+const notices=[0x564b82,0x57564c].map(color=>boxes.find(([x,y,z,w,t,d,c])=>c===color&&z<27.04&&y<6&&x< -57.5))
 assert.ok(notices[0][0]+notices[0][3]/2<notices[1][0]-notices[1][3]/2)
 assert.ok(notices[1][0]+notices[1][3]/2<upperPane[0]-.51)
 for(const x of [-55.72,-55.33])for(const z of [31.66,31.86,32.14,32.32,33.18]){
@@ -682,13 +688,13 @@ assert.equal(westMove(1,-56.30,35,-56.39,35),1)
 
 // 140600 252–253. Flat grip above the sign. The final nosing must
 // terminate before the timber, even at the same elevation.
-for(const x of [-58.31,-56.42]){
+for(const x of [-58.51,-56.42]){
  assert.ok(rails.some(r=>Math.abs(r.position.x-x)<.001&&Math.abs(r.position.y-4.61)<.001&&
   Math.abs(r.position.z-31.3935)<.001&&Math.abs(r.geometry.parameters.height-.337)<.001))
 }
 for(const z of [30.5425,30.8275,31.1125,31.3975]){
  const tread=boxes.find(([,y,d,,t])=>Math.abs(z-d)<.0001&&y<3.7&&t===.21)
- assert.ok(tread&&Math.abs(tread[0]-tread[3]/2+58.44)<1e-5&&Math.abs(tread[0]+tread[3]/2+56.29)<1e-5)
+ assert.ok(tread&&Math.abs(tread[0]-tread[3]/2+58.64)<1e-5&&Math.abs(tread[0]+tread[3]/2+56.29)<1e-5)
 }
 
 // 140832 34–48. Keep the near cap clear above the tiled parapet.

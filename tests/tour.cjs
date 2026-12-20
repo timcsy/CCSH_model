@@ -249,7 +249,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   if(k===1){
    const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
    // Check real treads after cutting the street arcade and the 1F well.
-   if(points[0][0]===-53.36&&points.at(-1)[1]===44.52){
+   if(points[0][0]===-53.36&&points.at(-1)[1]===42.52){
     for(const [floor,level] of [[44.52,1],[42.52,2]])for(let j=0;j<9;j++){
      const local=-59-(j+.5)*.285,u=local+westShift
      const y=westY(level,local,floor)
@@ -257,7 +257,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       if(!solid(u,y-.02,v)||solid(u,y+.08,v))errors.push(['missing tread or infill',u,y,v])
      }
     }
-    if(tourMove(1,-58,38.65,-58,38.61)!==false||!solid(-58,4.9,38.4))errors.push(['louvre return'])
+    // The 14 angled blades are excluded from the axis-aligned solid set.
+    const blades=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+     Math.abs(m[12]+58.18)<.001&&Math.abs(m[14]-38.40)<.001&&Math.abs(m[6]+.027)<.001)
+    if(tourMove(1,-58,38.65,-58,38.61)!==false||blades.length!==14||
+       !solid(-58,4.58,38.41)||!solid(-58,5.49,38.41))errors.push(['louvre return',blades.length])
    }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
@@ -687,7 +691,28 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(let j=0;j<9;j++)if(!solid(westShift-59.408,3.86+j*.211,z))errors.push(['wood face',z,j])
    }
    for(let i=0;i<10;i++){
-    if(!solid(westShift-59.36+i*.1,4.93,31.615))errors.push(['cheek gap',i])
+    if(!solid(westShift-59.36+i*.078,4.93,31.615))errors.push(['cheek gap',i])
+   }
+   // 121318 179–181. The purple notice must exist and remain visible
+   // past the short return. Ray vs assembled axis-aligned solids.
+   if(points[0][0]===-53.36&&points.at(-1)[1]===42.52){
+    if(!solid(westShift-58.61,4.838,27.009))errors.push(['missing notice'])
+    for(const [cx,cz] of [[-53.42,38.05],[-53.45,37.84],[-53.45,37.66]]){
+     for(const dx of [-.24,0,.24]){
+      const dir=[westShift-58.61+dx-cx,4.838-5.35,27.05-cz]
+      const obstruction=solids.find(m=>{
+       let lo=0,hi=1
+       for(let i=0;i<3;i++){
+        const delta=m[12+i]-[cx,5.35,cz][i],half=m[i*5]/2
+        const a=(delta-half)/dir[i],b=(delta+half)/dir[i]
+        lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b))
+        if(lo>=hi)return false
+       }
+       return true
+      })
+      if(obstruction)errors.push(['notice obscured',cz,dx,...obstruction.slice(12,15)])
+     }
+    }
    }
    // Check both sides of the measured pier in the assembled lobby.
    for(const y of [4.08,5.01,6.11]){

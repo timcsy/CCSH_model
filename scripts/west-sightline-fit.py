@@ -44,10 +44,10 @@ def fit_edges(f):
         raise RuntimeError(shifted.message)
     def rms(x):
         return np.sqrt(np.mean(x*x))
-    return [*shifted.x,rms(horizontal([0,0])),rms(shifted.fun),rms(project(shifted.x)[:,:,1])]
+    return [*shifted.x,rms(horizontal([0,0])),rms(horizontal([-.20,.40])),rms(shifted.fun),rms(project(shifted.x)[:,:,1])]
 
 
 if __name__ == '__main__':
-    print('source_px parapet_east_m wall_group_east_m original_x_px fitted_x_px residual_y_px')
+    print('source_px parapet_east_m wall_group_east_m original_x_px v374_x_px fitted_x_px residual_y_px')
     for focal in (425,500,575,650):
         print(focal,*np.round(fit_edges(focal),3))
